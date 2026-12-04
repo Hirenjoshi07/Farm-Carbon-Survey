@@ -1,1 +1,119 @@
-# Farm-Carbon-Survey
+# Mehsana Farm Carbon Survey
+
+A bilingual (English / Gujarati) platform for farm-level carbon surveys in Mehsana district: farmer registry, a guided 76-question survey in 12 sections, tree inventory, emission reports and analytics.
+
+## Run it
+
+Open `index.html` in Chrome or Edge. No build step or server is needed.
+
+### Hosting for field teams (offline use)
+
+Copy the whole folder to any static web host that serves over HTTPS (for example the institution's web server, GitHub Pages or Netlify). When served over http(s), `sw.js` caches the app after the first visit, so it opens and works with no network. On Android, Chrome offers **Add to Home screen** / **Install app**. When you deploy a new version, change `VERSION` in `sw.js` so phones pick it up.
+
+Opening `index.html` straight from disk also works, but without the offline cache.
+
+On first run the app loads demonstration data (48 Mehsana farmers, 128 visits over four seasons) and shows a sign-in screen. Remove the demo data in **Settings → Data management** before fieldwork starts.
+
+## Project layout
+
+```
+index.html                  shell and script order
+manifest.webmanifest        install metadata (name, icon, colours)
+sw.js                       offline cache (service worker)
+supabase/schema.sql         database tables, permissions and photo storage
+assets/css/app.css          design tokens, components, responsive and print styles
+assets/js/
+  icons.js                  single stroke icon set
+  i18n.js                   interface language (Gujarati dictionary)
+  ui.js                     formatting, toasts, dialogs, menus, table helpers
+  questionnaire.js          the questionnaire — data only
+  calc.js                   emission and sink calculations + factor references
+  seed.js                   demonstration data
+  store.js                  storage (localStorage) and survey engine
+  photos.js                 photo storage (IndexedDB)
+  sync.js                   Supabase sync (offline-first)
+  config.js                 server URL and public key for hosted deployments
+  charts.js                 bar/column charts with table view and tooltips
+  pages/*.js                one file per area (dashboard, farmers, survey, records, reports, admin)
+  app.js                    router, navigation, sign-in
+```
+
+## The questionnaire
+
+`assets/js/questionnaire.js` holds the project questionnaire (*Mehsana Farm Carbon Survey – Questionnaire & Emission Factors*): sections A–L, 76 questions, as plain data — code, English and Gujarati text, input type, unit, help, required flag, conditions (`showIf`) and soft checks (`warn`). The screens, review page, paper form and progress tracking all follow from it.
+
+- **Who is asked what.** A9 (respondent type) decides the sections: crop, fertiliser, irrigation, machinery, residue and soil sections only for owner-cultivators or tenants; livestock only for livestock owners. If consent (A10) is No, the survey stops after Section 1 and can be submitted as a refusal.
+- **Per-crop fertiliser.** Section D is answered once for each crop recorded in Section C; the answers are stored with that crop.
+- **Repeat visits.** Farmer IDs are `TALUKA-VILLAGE-001` (e.g. `MEH-LAN-004`) and stay the same on every visit, so trees and soil can be compared season to season.
+
+Keep question IDs stable once fieldwork starts: saved answers and `calc.js` use them (A4, A9, A10, B1, B2, B5, C1–C6, D1–D8, E1–E7, F1–F4, G1–G3, H1–H7, I1–I5, J1, J3, J5, J6, J8, K1–K3).
+
+## Data-quality checks
+
+`assets/js/quality.js` flags answers that are probably entry mistakes, without blocking submission. It checks:
+
+- A4 season different from the survey's season
+- cultivated + fallow area larger than land owned (non-tenants); crop areas not adding up to B2
+- yield far from typical (man per vigha), usually a unit mix-up
+- nitrogen above about 350 kg N/ha for a crop
+- bill units far above what the pump could use (E5 vs E2–E4)
+- unusually high tractor diesel per vigha
+- dung use (H11) contradicting FYM (D7), dung cakes (I3) or the biogas plant (H12); biogas cooking (I4) without a plant
+- implausible tree size, or girth smaller than at the last visit
+- soil input level (K2) contradicting manure, green manure or residue answers
+
+Surveyors see these checks on the section and review pages. Researchers can filter **Survey Records → Has data checks**, and reports list them as data-quality notes. Thresholds and typical yields are at the top of the file.
+
+## Paper form
+
+**New Survey → Paper form** prints a bilingual A4 questionnaire generated from `questionnaire.js`, as a fallback when a phone is unavailable. It includes the crop table (with paddy-only columns), a per-crop fertiliser table, the tree table, code lists and notes on which sections depend on respondent type.
+
+## Calculations
+
+`calc.js` follows the questionnaire's *Factor code(s)* and *How the app converts the answer* columns exactly (UREA 3.271, DAP 0.993, EF_NSYN 5.518, FYM 29.67, ELEC 0.727, DIESEL 2.66, BURN 75.3, ENT_/MAN_ livestock factors, LPG, WOOD, DUNGCAKE, Chave allometry, FLU 0.58, SOC_D 20 …). Results are **per season**; livestock and daily household fuel are pro-rated by season length.
+
+- **Tree sink** = (CO₂ per tree this visit − CO₂ per tree last visit) × number of trees, using the same tagged trees. A farm's first visit is the baseline (no sink). Trees cut count their whole stock as an emission.
+- **Soil sink** uses the area cultivated this season (B2), baseline conventional tillage + medium input, credited only up to 20 years of practice.
+- **Solar generation** (I5) and biogas cooking are reported as co-benefits, not subtracted.
+
+Every factor is editable in **Settings → Emission factors**, shown with its code and source; reports mark changed values.
+
+**Values to confirm.** The project table names these codes but gives no value, so the app uses marked assumptions until the team confirms them: residue burnt per hectare (`RES_*`), wood densities (`RHO_*`), reference soil carbon by soil type (`SOC_REF_*`), and season lengths (`DAYS_*`: Rabi 151, Summer 61, Kharif 153). Settings lists them in a warning box. Other interpretations to confirm: a farm pond is treated as a pumped source; E6 always divides the pump emission among sharing farmers.
+
+Results are indicative Tier 1 estimates, not carbon-credit verification.
+
+## Collecting data from several phones (no server)
+
+1. Each surveyor opens **Settings → Export all data** and sends the file (WhatsApp, email, USB) to the coordinator.
+2. The coordinator, signed in as an administrator or researcher, opens **Settings → Merge data from other devices** and selects all the files at once.
+3. A summary lists what was added or updated, any farmer or survey IDs that had to be renumbered, and any farmer who now has two surveys in the same season, so one can be deleted.
+
+Farmers are matched by mobile number. Surveys are matched by their own record identity, so merging the same file twice changes nothing and a newer copy of a draft replaces the older one. Merging never deletes anything.
+
+## Connecting to Supabase (sync between phones)
+
+The app works fully offline on each phone. Connected to a Supabase project, every phone syncs with one shared database: changes queue on the phone and upload when there is signal; other phones' changes download at start-up, when the signal returns, after edits and every few minutes. The chip in the top bar shows the state ("Synced 10:42", "3 waiting", "Sign in to sync") and syncs on tap.
+
+**One-time setup (administrator)**
+
+1. Create a project at supabase.com (region: Mumbai).
+2. SQL Editor → New query → paste `supabase/schema.sql` → Run.
+3. Authentication → Users → Add user: create your own account (email + password). Then run
+   `update public.profiles set role = 'admin' where email = 'you@your-institution.edu';`
+4. Project Settings → API: copy the **Project URL** and the **anon / publishable** key. Never use the `service_role` or secret key in the app.
+5. Either put both in `assets/js/config.js` before hosting (every phone is then connected automatically), or enter them on a device in **Settings → Server connection**.
+6. Add team members the same way (Authentication → Users). They appear in **User Management** as surveyors after the next sync; change roles there.
+
+**How conflicts are handled**
+
+- Farmer and survey IDs are checked by the server. If two phones created the same ID offline, the second is renumbered (e.g. `MEH-LAN-003 → MEH-LAN-004`) and the surveyor is told.
+- The same farmer registered on two phones (same mobile number) is joined into one record.
+- If two people edit the same survey, the later edit wins on every phone.
+- Changes a role may not make (a surveyor editing someone else's survey) are refused and the phone returns to the server copy.
+- Photos upload to private storage and download on other phones when first viewed.
+- Demonstration data is never uploaded; it is removed when a device connects.
+
+Without a server, **Settings → Export all data** and **Merge data from other devices** move data between phones by file, as described above.
+## PDF reports
+
+**Export PDF** opens the browser print dialog with an A4 print stylesheet; choose *Save as PDF*.

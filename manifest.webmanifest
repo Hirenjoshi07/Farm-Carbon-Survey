@@ -1,0 +1,16 @@
+{
+  "name": "Farm Carbon Survey",
+  "short_name": "Carbon Survey",
+  "description": "Farm-level carbon survey and reporting for field teams and researchers.",
+  "start_url": "./index.html#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F8F6",
+  "theme_color": "#245C43",
+  "lang": "en",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
