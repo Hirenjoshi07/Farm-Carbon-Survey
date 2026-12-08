@@ -217,11 +217,18 @@
       else if (i === 37) addSurvey(f, SEASONS[3], 'refusal');
     });
 
+    // Reviews: earlier seasons are fully reviewed; about a third of this season's submissions are still waiting.
+    surveys.forEach((s, i) => {
+      if (s.status !== 'submitted' || (s.season === 'rabi-2026' && i % 3 === 0)) return;
+      s.reviewedAt = new Date(Math.min(now.getTime(), new Date(s.submittedAt).getTime() + 3600e3 * (20 + (i % 50)))).toISOString();
+      s.reviewedBy = i % 2 ? 'U01' : 'U02';
+    });
+
     const activity = surveys.filter(s => s.season === 'rabi-2026').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 20)
       .map(s => ({ at: s.updatedAt, userId: s.surveyorId, type: s.status, surveyId: s.id, farmerId: s.farmerId }));
 
     return {
-      version: 2, demo: true,
+      version: 3, demo: true,
       settings: { currentSeason: 'rabi-2026', seasons: SEASONS.map(s => ({ id: s.id, en: s.en, gu: s.gu, type: s.type })), target: 60, factors: {},
         institution: 'Department of Agricultural Sciences', project: 'Mehsana farm carbon survey' },
       talukas: talukas.map(t => ({ en: t.v, gu: t.gu, villages: VILLAGES[t.v].slice() })),

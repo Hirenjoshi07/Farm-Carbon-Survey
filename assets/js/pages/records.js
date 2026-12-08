@@ -8,26 +8,32 @@
   /* =============================================================== Survey records */
   const rs = { q: '', season: null, status: '', surveyor: '', sort: { key: 'updated', dir: 'desc' }, page: 1 };
 
-  App.pages.records = function ({ el, query }) {
-    App.setHeader([{ label: t('Survey Records') }]);
+  /** Field app: the same list, limited to the signed-in surveyor's own surveys. */
+  App.pages.mySurveys = opts => App.pages.records(Object.assign({}, opts, { mine: true }));
+
+  App.pages.records = function ({ el, query, mine }) {
+    const title = mine ? t('My surveys') : t('Survey Records');
+    const me = store.me();
+    App.setHeader([{ label: title }]);
     if (rs.season === null) rs.season = store.settings().currentSeason;
     if (query.get('status') !== null) { rs.status = query.get('status'); rs.page = 1; }
+    const surveyorFilter = () => (mine ? me.id : rs.surveyor);
 
     el.innerHTML =
-      '<div class="page-head"><div><h1 class="page-title">' + esc(t('Survey Records')) + '</h1><p class="page-sub">' + esc(t('All surveys, including drafts that can be continued.')) + '</p></div>' +
-      '<div class="page-actions"><button class="btn" id="r-export">' + App.icon('download', 'icon-sm') + esc(t('Export CSV')) + '</button><a class="btn btn-primary" href="#/survey/new">' + App.icon('plus', 'icon-sm') + esc(t('New survey')) + '</a></div></div>' +
+      '<div class="page-head"><div><h1 class="page-title">' + esc(title) + '</h1><p class="page-sub">' + esc(mine ? t('Surveys you started or submitted. Drafts can be continued at any time.') : t('All surveys, including drafts that can be continued.')) + '</p></div>' +
+      '<div class="page-actions">' + (mine ? '' : '<button class="btn" id="r-export">' + App.icon('download', 'icon-sm') + esc(t('Export CSV')) + '</button>') + '<a class="btn btn-primary" href="#/survey/new">' + App.icon('plus', 'icon-sm') + esc(t('New survey')) + '</a></div></div>' +
       '<div class="panel"><div class="toolbar">' +
         '<div class="search">' + App.icon('search', 'icon-sm') + '<label class="sr-only" for="r-q">' + esc(t('Search surveys')) + '</label><input class="input" id="r-q" type="search" placeholder="' + esc(t('Search by survey ID, farmer or village')) + '" value="' + esc(rs.q) + '"></div>' +
         '<label class="sr-only" for="r-season">' + esc(t('Season')) + '</label><select class="select" id="r-season">' + App.ui.options(store.seasons().map(s => ({ v: s.id, l: App.ui.label(s) })).reverse(), rs.season, t('All seasons')) + '</select>' +
         '<label class="sr-only" for="r-status">' + esc(t('Status')) + '</label><select class="select" id="r-status">' + App.ui.options([{ v: 'draft', l: t('In progress') }, { v: 'correction', l: t('Needs correction') }, { v: 'submitted', l: t('Completed') }, { v: 'checks', l: t('Has data checks') }], rs.status, t('All statuses')) + '</select>' +
-        '<label class="sr-only" for="r-surveyor">' + esc(t('Surveyor')) + '</label><select class="select" id="r-surveyor">' + App.ui.options(store.users().map(u => ({ v: u.id, l: u.name })), rs.surveyor, t('All surveyors')) + '</select>' +
+        (mine ? '' : '<label class="sr-only" for="r-surveyor">' + esc(t('Surveyor')) + '</label><select class="select" id="r-surveyor">' + App.ui.options(store.users().map(u => ({ v: u.id, l: u.name })), rs.surveyor, t('All surveyors')) + '</select>') +
       '</div><div id="r-table"></div></div>';
 
     const $ = id => el.querySelector('#' + id);
     function rows() {
       const q = rs.q.trim().toLowerCase();
       const list = store.surveys().map(s => ({ s, f: store.farmer(s.farmerId) || { name: '—', village: '' }, u: store.user(s.surveyorId) || { name: '—' }, p: App.engine.progress(s), q: App.quality.check(s) }))
-        .filter(r => (!rs.season || r.s.season === rs.season) && (!rs.status || (rs.status === 'checks' ? r.q.length > 0 : r.s.status === rs.status)) && (!rs.surveyor || r.s.surveyorId === rs.surveyor) &&
+        .filter(r => (!rs.season || r.s.season === rs.season) && (!rs.status || (rs.status === 'checks' ? r.q.length > 0 : r.s.status === rs.status)) && (!surveyorFilter() || r.s.surveyorId === surveyorFilter()) &&
           (!q || (r.s.id + ' ' + r.f.name + ' ' + r.f.village + ' ' + (r.f.nameGu || '')).toLowerCase().includes(q)));
       return App.ui.sortRows(list, rs.sort, { id: r => r.s.id, farmer: r => r.f.name, season: r => r.s.season, surveyor: r => r.u.name, status: r => r.s.status, progress: r => r.p.pct, updated: r => r.s.updatedAt });
     }
@@ -41,7 +47,7 @@
       }
       const s = rs.sort;
       $('r-table').innerHTML = '<div class="table-wrap"><table class="data stackable"><thead><tr>' +
-        App.ui.th(t('Survey ID'), 'id', s) + App.ui.th(t('Farmer'), 'farmer', s) + App.ui.th(t('Season'), 'season', s) + App.ui.th(t('Surveyor'), 'surveyor', s) +
+        App.ui.th(t('Survey ID'), 'id', s) + App.ui.th(t('Farmer'), 'farmer', s) + App.ui.th(t('Season'), 'season', s) + (mine ? '' : App.ui.th(t('Surveyor'), 'surveyor', s)) +
         App.ui.th(t('Status'), 'status', s) + App.ui.th(t('Progress'), 'progress', s, { num: true }) + App.ui.th(t('Last updated'), 'updated', s) + '<th><span class="sr-only">' + esc(t('Actions')) + '</span></th></tr></thead><tbody>' +
         slice.map(r => {
           const sv = r.s;
@@ -52,8 +58,8 @@
           if (sv.status !== 'submitted' || App.isAdmin()) items.push('-', { label: t('Delete survey'), icon: 'trash', action: 'delete', id: sv.id, danger: true });
           return '<tr><td class="id-cell" data-label="' + esc(t('Survey ID')) + '"><a href="#/survey/' + sv.id + '">' + esc(sv.id) + '</a></td>' +
             '<td class="cell-title" data-label=""><span class="primary-cell">' + esc(App.ui.fname(r.f)) + '</span><div class="sub">' + esc(r.f.village) + '</div></td>' +
-            '<td data-label="' + esc(t('Season')) + '">' + esc(store.seasonLabel(sv.season)) + '</td><td data-label="' + esc(t('Surveyor')) + '">' + esc(r.u.name) + '</td>' +
-            '<td data-label="' + esc(t('Status')) + '">' + App.ui.status(sv.status) + (r.q.length ? ' <a class="tag" style="gap:4px;color:var(--warning);background:var(--warning-bg)" href="#/survey/' + sv.id + '/review" title="' + esc(t('{n} answers look unusual', { n: r.q.length })) + '">' + App.icon('alertTriangle', 'icon-xs') + r.q.length + '</a>' : '') + '</td>' +
+            '<td data-label="' + esc(t('Season')) + '">' + esc(store.seasonLabel(sv.season)) + '</td>' + (mine ? '' : '<td data-label="' + esc(t('Surveyor')) + '">' + esc(r.u.name) + '</td>') +
+            '<td data-label="' + esc(t('Status')) + '">' + App.ui.status(sv.status) + App.reviewMark(sv) + (r.q.length ? ' <a class="tag" style="gap:4px;color:var(--warning);background:var(--warning-bg)" href="#/survey/' + sv.id + '/review" title="' + esc(t('{n} answers look unusual', { n: r.q.length })) + '">' + App.icon('alertTriangle', 'icon-xs') + r.q.length + '</a>' : '') + '</td>' +
             '<td class="num" data-label="' + esc(t('Progress')) + '"><div class="row" style="justify-content:flex-end;gap:8px"><div class="progress thin" style="width:60px"><span style="width:' + r.p.pct + '%"></span></div><span style="min-width:34px">' + r.p.pct + '%</span></div></td>' +
             '<td class="nowrap muted" data-label="' + esc(t('Last updated')) + '">' + esc(App.ui.relative(sv.updatedAt)) + '</td>' +
             '<td class="actions" data-label="">' + (sv.status !== 'submitted' ? '<a class="btn btn-sm" href="#/survey/' + sv.id + '">' + esc(t('Continue')) + '</a> ' : '') + App.ui.menu(items, t('Actions for {n}', { n: sv.id })) + '</td></tr>';
@@ -62,7 +68,7 @@
     $('r-q').addEventListener('input', App.ui.debounce(e => { rs.q = e.target.value; rs.page = 1; draw(); }, 150));
     $('r-season').onchange = e => { rs.season = e.target.value; rs.page = 1; draw(); };
     $('r-status').onchange = e => { rs.status = e.target.value; rs.page = 1; draw(); };
-    $('r-surveyor').onchange = e => { rs.surveyor = e.target.value; rs.page = 1; draw(); };
+    if ($('r-surveyor')) $('r-surveyor').onchange = e => { rs.surveyor = e.target.value; rs.page = 1; draw(); };
     el.addEventListener('click', async e => {
       const sb = e.target.closest('[data-sort]'); if (sb) { App.ui.toggleSort(rs.sort, sb.dataset.sort); draw(); return; }
       const pb = e.target.closest('[data-page]'); if (pb && !pb.disabled) { rs.page = +pb.dataset.page; draw(); return; }
@@ -73,7 +79,7 @@
         if (ok) { store.deleteSurvey(sv.id); App.ui.toast(t('Survey deleted.')); draw(); }
       }
     });
-    $('r-export').onclick = () => {
+    if ($('r-export')) $('r-export').onclick = () => {
       const list = rows();
       App.ui.download('survey-records-' + App.ui.today() + '.csv', App.ui.csv(
         ['Survey ID', 'Farmer ID', 'Farmer', 'Village', 'Season', 'Surveyor', 'Status', 'Progress %', 'Created', 'Last updated', 'Submitted'],

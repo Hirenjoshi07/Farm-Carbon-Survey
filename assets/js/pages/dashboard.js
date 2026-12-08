@@ -29,6 +29,7 @@
     const farmers = store.farmers();
     const notStarted = farmers.filter(f => !seasonSurveys.some(s => s.farmerId === f.id)).length;
     const totals = App.seasonTotals();
+    const waiting = App.awaitingReview().length;
 
     const hour = new Date().getHours();
     const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
@@ -109,7 +110,7 @@
     el.innerHTML =
       '<div class="page-head"><div><h1 class="page-title">' + esc(t(greet)) + ', ' + esc(firstName) + '</h1>' +
       '<p class="page-sub">' + esc(App.ui.label(season)) + ' · ' + esc(t('{a} of {b} farmers surveyed', { a: submitted, b: farmers.length })) + '</p></div>' +
-      '<div class="page-actions"><a class="btn" href="#/records?status=draft">' + esc(t('Continue a draft')) + '</a><a class="btn btn-primary" href="#/survey/new">' + App.icon('plus', 'icon-sm') + esc(t('Create new survey')) + '</a></div></div>' +
+      '<div class="page-actions"><a class="btn" href="#/records?status=checks">' + App.icon('alertTriangle', 'icon-sm') + esc(t('Surveys with data checks')) + '</a><a class="btn btn-primary" href="#/review">' + App.icon('fileCheck', 'icon-sm') + esc(t('Review queue')) + (waiting ? ' <span class="count-pill" style="background:#fff;color:var(--primary)">' + waiting + '</span>' : '') + '</a></div></div>' +
       (store.db.demo ? '<div class="notice info" style="margin-bottom:16px">' + App.icon('info', 'icon-sm') + '<span>' + esc(t('Showing demonstration data. Clear it in Settings → Data management before fieldwork begins.')) + '</span></div>' : '') +
       stats +
       '<div class="grid grid-3-1 mt-16">' + recentPanel + talukaCard + '</div>' +

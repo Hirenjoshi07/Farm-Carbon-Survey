@@ -2,13 +2,13 @@
    been visited, which matters for surveys in villages with weak signal.
    App files: served from cache immediately, refreshed in the background.
    Bump VERSION when deploying so old caches are removed. */
-const VERSION = 'fcs-v4';
+const VERSION = 'fcs-v5';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './assets/icon.svg', './assets/css/app.css',
   './assets/js/icons.js', './assets/js/config.js', './assets/js/i18n.js', './assets/js/ui.js', './assets/js/questionnaire.js', './assets/js/calc.js',
   './assets/js/seed.js', './assets/js/store.js', './assets/js/photos.js', './assets/js/sync.js', './assets/js/quality.js', './assets/js/pages/paper.js', './assets/js/charts.js',
   './assets/js/pages/dashboard.js', './assets/js/pages/farmers.js', './assets/js/pages/survey.js', './assets/js/pages/records.js',
-  './assets/js/pages/reports.js', './assets/js/pages/admin.js', './assets/js/app.js'
+  './assets/js/pages/reports.js', './assets/js/pages/admin.js', './assets/js/pages/review.js', './assets/js/pages/field.js', './assets/js/app.js'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

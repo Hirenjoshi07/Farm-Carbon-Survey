@@ -34,9 +34,24 @@ assets/js/
   sync.js                   Supabase sync (offline-first)
   config.js                 server URL and public key for hosted deployments
   charts.js                 bar/column charts with table view and tooltips
-  pages/*.js                one file per area (dashboard, farmers, survey, records, reports, admin)
+  pages/*.js                one file per area (dashboard, review, field, farmers, survey, records, reports, admin)
   app.js                    router, navigation, sign-in
 ```
+
+## Two sides: admin panel and field app
+
+The app has two separate interfaces, chosen by the signed-in account's role.
+
+| | **Field app** (surveyors) | **Admin panel** (administrators, researchers) |
+|---|---|---|
+| Layout | Light top tabs on desktop, bottom tabs on phones | Dark sidebar console |
+| Start page | **Home**: surveys sent back for correction (with the reviewer's note), drafts to continue, farmers still to visit this season, recent submissions | **Dashboard**: season figures, emissions and sinks, survey progress |
+| Pages | Home, New survey, My surveys (own surveys only), Farmers, Profile | Dashboard, Review queue, Farmers, Survey records, Tree inventory, Emission reports, Analytics, User management (administrators only), Settings |
+| Data out | Profile → **Download my work as a file**, when there is no server | Settings → Data management → merge files from phones |
+
+**Review workflow.** A surveyor submits a survey and it appears in the admin panel's **Review queue**, with surveys flagged by data checks listed first. The reviewer opens the answers and either marks the survey as reviewed or requests a correction for a section, with a note. A survey sent back shows at the top of the surveyor's Home. When it is resubmitted, it returns to the queue.
+
+**Sign-in.** In the prototype, the sign-in screen asks whether you are opening the **Field app** or the **Admin panel** and lists the matching accounts. With Supabase there is a single email and password form, and the account's role decides which side opens. Pages of the other side are redirected: a surveyor following a link to Settings lands on Profile.
 
 ## The questionnaire
 

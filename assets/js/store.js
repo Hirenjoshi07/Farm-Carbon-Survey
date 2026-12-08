@@ -8,10 +8,11 @@
 
   function load() {
     try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
-    // Version 2 = Mehsana questionnaire. Old demonstration data is replaced automatically.
+    // Version 2 = Mehsana questionnaire; version 3 adds survey reviews. Old demonstration data is replaced automatically.
     // A device connected to the project server starts empty; otherwise demo data is loaded.
     const server = App.sync && App.sync.configured();
-    if (!db || !db.version || (db.version < 2 && db.demo)) { db = server ? App.seed.createEmpty() : App.seed.create(); persist(); }
+    if (!db || !db.version || (db.version < 3 && db.demo)) { db = server ? App.seed.createEmpty() : App.seed.create(); persist(); }
+    else if (db.version < 3) { db.version = 3; persist(); }
     db.settings.factors = db.settings.factors || {};
     return db;
   }
@@ -42,7 +43,7 @@
       if (withDemo) db = App.seed.create();
       else {
         const keep = db;
-        db = { version: 2, demo: false, settings: keep.settings, talukas: keep.talukas, users: keep.users, session: keep.session, farmers: [], surveys: [], activity: [] };
+        db = { version: 3, demo: false, settings: keep.settings, talukas: keep.talukas, users: keep.users, session: keep.session, farmers: [], surveys: [], activity: [] };
       }
       cache.clear(); persist();
     },
@@ -57,7 +58,7 @@
       const photos = obj.photos || {};
       delete obj.photos;
       try { await App.photos.clear(); await App.photos.putMany(photos); } catch (e) { /* no photo storage */ }
-      db = obj; db.version = db.version || 2; cache.clear(); persist();
+      db = obj; db.version = Math.max(db.version || 2, 3); cache.clear(); persist();
     },
 
     /**

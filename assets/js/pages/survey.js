@@ -94,6 +94,7 @@
     }
 
     const menu = [];
+    if (s.status === 'submitted' && App.canReview() && !s.reviewedAt) menu.push({ label: t('Mark as reviewed'), icon: 'checkCircle', action: 'mark-reviewed' });
     if (s.status === 'submitted' && App.canReview()) menu.push({ label: t('Request correction'), icon: 'rotate', action: 'request-correction' });
     if (s.status !== 'submitted' || App.isAdmin()) menu.push({ label: t('Delete survey'), icon: 'trash', action: 'delete-survey', danger: true });
 
@@ -126,6 +127,7 @@
           '<dt>' + esc(t('Started')) + '</dt><dd>' + esc(App.ui.dateTime(s.createdAt)) + '</dd>' +
           '<dt>' + esc(t('Last saved')) + '</dt><dd>' + esc(App.ui.dateTime(s.updatedAt)) + '</dd>' +
           (s.submittedAt ? '<dt>' + esc(t('Submitted')) + '</dt><dd>' + esc(App.ui.dateTime(s.submittedAt)) + '</dd>' : '') +
+          (s.status === 'submitted' ? '<dt>' + esc(t('Review')) + '</dt><dd>' + (s.reviewedAt ? esc(t('Reviewed by {n}, {d}', { n: (store.user(s.reviewedBy) || {}).name || '—', d: App.ui.date(s.reviewedAt) })) : esc(t('Waiting for review'))) + '</dd>' : '') +
         '</dl><div class="stack" style="gap:8px">' + cta.replace(/btn-lg"/g, 'btn-lg" style="width:100%"') + '</div>' +
         (s.status !== 'submitted' ? '<p class="meta" style="margin-top:12px">' + esc(t('Answers save automatically on this device. You can stop at any time and continue later from exactly where you left off.')) + '</p>' : '') +
       '</div></section></aside></div>';
@@ -137,11 +139,13 @@
         if (ok) { store.deleteSurvey(s.id); App.ui.toast(t('Survey deleted.')); App.go('#/records'); }
       }
       if (a.dataset.action === 'request-correction') requestCorrection(s);
+      if (a.dataset.action === 'mark-reviewed') { App.markReviewed(s); App.rerender(); }
     });
     function ddc(k, v, gu) { return '<div><dt>' + esc(k) + '</dt><dd>' + esc(v || '—') + (gu ? '<div class="gu muted" lang="gu" style="font-weight:400">' + esc(gu) + '</div>' : '') + '</dd></div>'; }
   };
 
-  function requestCorrection(s) {
+  App.requestCorrection = requestCorrection;
+  function requestCorrection(s, done) {
     const m = App.ui.modal({
       title: t('Request correction'), icon: 'rotate',
       body: '<p style="margin-bottom:14px">' + esc(t('The survey returns to the surveyor with your note. It must be resubmitted after correction.')) + '</p>' +
@@ -155,10 +159,10 @@
       if (!note) { const er = m.querySelector('#rc-err'); er.innerHTML = App.icon('alertCircle', 'icon-xs') + esc(t('Describe what needs to change.')); er.hidden = false; m.querySelector('#rc-note').focus(); return; }
       s.corrections = s.corrections || [];
       s.corrections.push({ section: +m.querySelector('#rc-sec').value, note, by: store.me().id, at: new Date().toISOString(), resolved: false });
-      s.status = 'correction';
+      s.status = 'correction'; delete s.reviewedAt; delete s.reviewedBy;
       store.log('correction', s); store.touch(s);
       App.ui.closeModal(); App.ui.toast(t('Correction requested. The surveyor will see your note.'));
-      App.rerender();
+      if (done) done(); else App.rerender();
     };
   }
 
@@ -807,8 +811,12 @@
       return '<div class="code">' + esc(code) + '</div><div class="q-col muted">' + esc(label) + '</div><div class="ans-col" style="padding-right:18px">' + (raw ? ans : esc(ans)) + '</div>';
     }
 
+    const reviewer = ro && App.canReview();
     const submitPanel = ro
-      ? '<div class="notice success">' + App.icon('checkCircle', 'icon-sm') + '<span>' + esc(t('Submitted on {d}.', { d: App.ui.dateTime(s.submittedAt) })) + ' <a href="#/reports/' + s.id + '">' + esc(t('View the emission report')) + '</a></span></div>'
+      ? '<div class="notice success">' + App.icon('checkCircle', 'icon-sm') + '<span>' + esc(t('Submitted on {d}.', { d: App.ui.dateTime(s.submittedAt) })) + ' <a href="#/reports/' + s.id + '">' + esc(t('View the emission report')) + '</a>' +
+          (s.reviewedAt ? ' ' + esc(t('Reviewed by {n}, {d}', { n: (store.user(s.reviewedBy) || {}).name || '—', d: App.ui.date(s.reviewedAt) })) + '.' : '') + '</span></div>' +
+        (reviewer ? '<section class="panel" style="margin-top:16px"><div class="panel-body row wrap" style="padding:16px 20px;justify-content:space-between;gap:12px"><div><h2 class="section-title">' + esc(t('Reviewer decision')) + '</h2><p class="meta">' + esc(s.reviewedAt ? t('This survey has been reviewed. You can still send it back if something is wrong.') : t('Check the answers above, then accept the survey or send it back to the surveyor.')) + '</p></div>' +
+          '<div class="row" style="gap:8px"><button class="btn" data-review="correction">' + App.icon('rotate', 'icon-sm') + esc(t('Request correction')) + '</button>' + (s.reviewedAt ? '' : '<button class="btn btn-primary" data-review="ok">' + App.icon('checkCircle', 'icon-sm') + esc(t('Mark as reviewed')) + '</button>') + '</div></div></section>' : '')
       : '<section class="panel" style="margin-top:16px"><div class="panel-body" style="padding:20px">' +
         '<h2 class="section-title" style="margin-bottom:10px">' + esc(t('Submit survey')) + '</h2>' +
         '<label class="checkbox-row"><input type="checkbox" id="declare"' + (blocked ? ' disabled' : '') + '><span>' + esc(t('I confirm these answers were given by the respondent named in A2 and recorded accurately.')) + '<br><span class="gu muted" lang="gu">હું પુષ્ટિ કરું છું કે આ જવાબો ઉત્તરદાતાએ આપ્યા છે અને સાચી રીતે નોંધ્યા છે.</span></span></label>' +
@@ -822,6 +830,11 @@
       missingPanel + App.qualityNotice(s, App.quality.check(s), { style: 'margin-bottom:16px' }) + sectionsHTML + submitPanel;
     App.photos.hydrate(el);
 
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-review]'); if (!b) return;
+      if (b.dataset.review === 'ok') { App.markReviewed(s); App.go(App.awaitingReview().length ? '#/review' : '#/survey/' + s.id); }
+      else requestCorrection(s, () => App.go('#/review'));
+    });
     const declare = el.querySelector('#declare'), submit = el.querySelector('#submit');
     if (declare) declare.onchange = () => { submit.disabled = !declare.checked || blocked; };
     if (submit) submit.onclick = async () => {

@@ -5,23 +5,39 @@
   const store = App.store;
   let cleanup = null;
 
-  const NAV = [
-    { group: 'Fieldwork' },
+  /* Two separate sides of the app, chosen by the signed-in account's role:
+     the admin panel (administrators and researchers) and the field app (surveyors). */
+  const ADMIN_NAV = [
+    { group: 'Overview' },
     { key: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
+    { key: 'review', label: 'Review queue', icon: 'fileCheck', href: '#/review', badge: true },
+    { group: 'Field data' },
     { key: 'farmers', label: 'Farmers', icon: 'users', href: '#/farmers' },
-    { key: 'new', label: 'New Survey', icon: 'clipboardPlus', href: '#/survey/new' },
     { key: 'records', label: 'Survey Records', icon: 'clipboardList', href: '#/records' },
-    { group: 'Analysis' },
     { key: 'trees', label: 'Tree Inventory', icon: 'tree', href: '#/trees' },
+    { group: 'Analysis' },
     { key: 'reports', label: 'Emission Reports', icon: 'fileText', href: '#/reports' },
     { key: 'analytics', label: 'Analytics', icon: 'barChart', href: '#/analytics' },
     { group: 'Administration' },
     { key: 'users', label: 'User Management', icon: 'userCog', href: '#/users', admin: true },
     { key: 'settings', label: 'Settings', icon: 'settings', href: '#/settings' }
   ];
+  const FIELD_NAV = [
+    { key: 'home', label: 'Home', icon: 'dashboard', href: '#/home' },
+    { key: 'new', label: 'New Survey', icon: 'clipboardPlus', href: '#/survey/new' },
+    { key: 'mine', label: 'My surveys', icon: 'clipboardList', href: '#/my-surveys' },
+    { key: 'farmers', label: 'Farmers', icon: 'users', href: '#/farmers' }
+  ];
+  const ADMIN_BOTTOM = [['dashboard', 'Dashboard', 'dashboard', '#/dashboard'], ['review', 'Review', 'fileCheck', '#/review'], ['farmers', 'Farmers', 'users', '#/farmers'], ['records', 'Records', 'clipboardList', '#/records'], ['reports', 'Reports', 'fileText', '#/reports']];
+  const FIELD_BOTTOM = [['home', 'Home', 'dashboard', '#/home'], ['farmers', 'Farmers', 'users', '#/farmers'], ['new', 'Survey', 'clipboardPlus', '#/survey/new', true], ['mine', 'My surveys', 'clipboardList', '#/my-surveys'], ['profile', 'Profile', 'user', '#/profile']];
 
+  // [pattern, page, nav key, survey mode, side] — side: 'admin' or 'field' only, or both when empty.
   const ROUTES = [
-    [/^\/dashboard$/, 'dashboard', 'dashboard'],
+    [/^\/home$/, 'home', 'home', false, 'field'],
+    [/^\/my-surveys$/, 'mySurveys', 'mine', false, 'field'],
+    [/^\/profile$/, 'profile', 'profile', false, 'field'],
+    [/^\/dashboard$/, 'dashboard', 'dashboard', false, 'admin'],
+    [/^\/review$/, 'review', 'review', false, 'admin'],
     [/^\/farmers$/, 'farmers', 'farmers'],
     [/^\/farmers\/new$/, 'farmerForm', 'farmers'],
     [/^\/farmers\/([^/]+)\/edit$/, 'farmerForm', 'farmers'],
@@ -31,37 +47,81 @@
     [/^\/survey\/([^/]+)\/review$/, 'surveyReview', 'records', true],
     [/^\/survey\/([^/]+)\/s\/(\d+)$/, 'surveySection', 'records', true],
     [/^\/survey\/([^/]+)$/, 'surveyIntro', 'records'],
-    [/^\/records$/, 'records', 'records'],
-    [/^\/trees$/, 'trees', 'trees'],
-    [/^\/reports$/, 'reports', 'reports'],
+    [/^\/records$/, 'records', 'records', false, 'admin'],
+    [/^\/trees$/, 'trees', 'trees', false, 'admin'],
+    [/^\/reports$/, 'reports', 'reports', false, 'admin'],
     [/^\/reports\/([^/]+)$/, 'report', 'reports'],
-    [/^\/analytics$/, 'analytics', 'analytics'],
-    [/^\/users$/, 'users', 'users'],
-    [/^\/settings$/, 'settings', 'settings']
+    [/^\/analytics$/, 'analytics', 'analytics', false, 'admin'],
+    [/^\/users$/, 'users', 'users', false, 'admin'],
+    [/^\/settings$/, 'settings', 'settings', false, 'admin']
   ];
+  // Where a page of the other side leads instead, so shared links keep working on both sides.
+  const SWAP = {
+    field: { '/dashboard': '/home', '/records': '/my-surveys', '/reports': '/my-surveys?status=submitted', '/settings': '/profile' },
+    admin: { '/home': '/dashboard', '/my-surveys': '/records', '/profile': '/settings' }
+  };
 
   App.pages = App.pages || {};
   App.go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
   App.isAdmin = () => { const u = store.me(); return !!u && u.role === 'admin'; };
   App.canReview = () => { const u = store.me(); return !!u && (u.role === 'admin' || u.role === 'researcher'); };
+  App.side = () => (App.canReview() ? 'admin' : 'field');
+  App.homeHash = () => (App.side() === 'admin' ? '#/dashboard' : '#/home');
   App.roleLabel = r => t({ admin: 'Administrator', researcher: 'Researcher', surveyor: 'Surveyor' }[r] || r);
+  /** Submitted surveys no reviewer has checked yet. */
+  App.awaitingReview = () => store.surveys().filter(s => s.status === 'submitted' && !s.reviewedAt);
 
   /* ------------------------------------------------------------ Shell */
   function shellHTML(activeKey) {
-    const me = store.me();
+    return App.side() === 'admin' ? adminShellHTML(activeKey) : fieldShellHTML(activeKey);
+  }
+  function bottomHTML(items, activeKey) {
+    return items.map(([k, l, i, h, primary]) => '<a href="' + h + '" data-nav="' + k + '"' + (k === activeKey ? ' aria-current="page"' : '') + (primary ? ' class="primary-tab"' : '') + '>' +
+      (primary ? '<span class="icon-wrap">' + App.icon(i) + '</span>' : App.icon(i)) + '<span>' + esc(t(l)) + '</span>' + (k === 'review' ? '<span class="nav-badge" data-badge="review" hidden></span>' : '') + '</a>').join('');
+  }
+  function userMenuHTML(me) {
+    const field = App.side() === 'field';
+    return '<div class="menu-wrap"><button class="user-btn" data-menu="user-menu" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t('Account')) + '"><span class="avatar">' + esc(App.ui.initials(me.name)) + '</span><span class="user-meta"><span class="name">' + esc(me.name) + '</span><br><span class="role">' + esc(App.roleLabel(me.role)) + '</span></span></button>' +
+      '<div class="menu" id="user-menu" role="menu" hidden><div style="padding:8px 10px 6px"><div style="font-weight:600">' + esc(me.name) + '</div><div class="meta">' + esc(me.email) + '</div></div><div class="menu-sep"></div>' +
+      (field
+        ? '<a class="menu-item" role="menuitem" href="#/profile">' + App.icon('user') + '<span>' + esc(t('Profile')) + '</span></a><a class="menu-item" role="menuitem" href="#/paper">' + App.icon('printer') + '<span>' + esc(t('Paper form')) + '</span></a>'
+        : '<a class="menu-item" role="menuitem" href="#/settings">' + App.icon('settings') + '<span>' + esc(t('Settings')) + '</span></a>') +
+      '<button class="menu-item" role="menuitem" data-action="logout">' + App.icon('logout') + '<span>' + esc(t('Sign out')) + '</span></button></div></div>';
+  }
+  function seasonChipHTML() {
     const season = store.currentSeason();
-    const collapsed = store.prefs.sidebarCollapsed ? 'true' : 'false';
-    const nav = NAV.filter(n => !n.admin || App.isAdmin()).map(n => n.group
-      ? '<div class="nav-label">' + esc(t(n.group)) + '</div>'
-      : '<a class="nav-item" href="' + n.href + '"' + (n.key === activeKey ? ' aria-current="page"' : '') + ' title="' + esc(t(n.label)) + '">' + App.icon(n.icon) + '<span class="nav-text">' + esc(t(n.label)) + '</span></a>').join('');
-    const bottom = [
-      ['dashboard', 'Dashboard', 'dashboard', '#/dashboard'], ['farmers', 'Farmers', 'users', '#/farmers'],
-      ['new', 'Survey', 'clipboardPlus', '#/survey/new', true], ['records', 'Records', 'clipboardList', '#/records'], ['reports', 'Reports', 'fileText', '#/reports']
-    ].map(([k, l, i, h, primary]) => '<a href="' + h + '"' + (k === activeKey ? ' aria-current="page"' : '') + (primary ? ' class="primary-tab"' : '') + '>' + (primary ? '<span class="icon-wrap">' + App.icon(i) + '</span>' : App.icon(i)) + '<span>' + esc(t(l)) + '</span></a>').join('');
+    return '<span class="season-chip" title="' + esc(t('Current survey season')) + '"><span class="season-dot"></span><span class="label-long">' + esc(t('Season')) + '</span><strong>' + esc(App.ui.label(season)) + '</strong></span>' +
+      '<label class="sr-only" for="lang">' + esc(t('Language')) + '</label>' +
+      '<select class="lang-select" id="lang"><option value="en"' + (App.i18n.lang === 'en' ? ' selected' : '') + '>English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select>';
+  }
 
-    return '<div class="shell" id="shell" data-collapsed="' + collapsed + '" data-drawer="closed">' +
+  /** Surveyor side: a light, top-tabbed field app focused on the surveyor's own work. */
+  function fieldShellHTML(activeKey) {
+    const me = store.me();
+    const tabs = FIELD_NAV.map(n => '<a class="field-tab" href="' + n.href + '" data-nav="' + n.key + '"' + (n.key === activeKey ? ' aria-current="page"' : '') + '>' + App.icon(n.icon, 'icon-sm') + '<span>' + esc(t(n.label)) + '</span></a>').join('');
+    return '<div class="shell field-shell" id="shell" data-side="field">' +
+      '<header class="topbar field-top">' +
+        '<a class="brand field-brand" href="#/home" aria-label="' + esc(t('Field app home')) + '"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(t('Field app')) + '</span></span></a>' +
+        '<nav class="field-tabs" aria-label="' + esc(t('Main navigation')) + '">' + tabs + '</nav>' +
+        '<div class="topbar-actions"><span id="offline-slot"></span><span id="sync-slot"></span>' + seasonChipHTML() + userMenuHTML(me) + '</div>' +
+      '</header>' +
+      '<div class="field-sub" hidden><nav class="crumbs" id="crumbs" aria-label="' + esc(t('Breadcrumb')) + '"></nav></div>' +
+      '<main id="main" class="content" tabindex="-1"></main>' +
+      '<nav class="bottom-nav" aria-label="' + esc(t('Quick navigation')) + '">' + bottomHTML(FIELD_BOTTOM, activeKey) + '</nav>' +
+    '</div>';
+  }
+
+  /** Administrator / researcher side: a dark-sidebar console for review, analysis and administration. */
+  function adminShellHTML(activeKey) {
+    const me = store.me();
+    const collapsed = store.prefs.sidebarCollapsed ? 'true' : 'false';
+    const nav = ADMIN_NAV.filter(n => !n.admin || App.isAdmin()).map(n => n.group
+      ? '<div class="nav-label">' + esc(t(n.group)) + '</div>'
+      : '<a class="nav-item" href="' + n.href + '" data-nav="' + n.key + '"' + (n.key === activeKey ? ' aria-current="page"' : '') + ' title="' + esc(t(n.label)) + '">' + App.icon(n.icon) + '<span class="nav-text">' + esc(t(n.label)) + '</span>' + (n.badge ? '<span class="nav-badge" data-badge="review" hidden></span>' : '') + '</a>').join('');
+
+    return '<div class="shell admin-shell" id="shell" data-side="admin" data-collapsed="' + collapsed + '" data-drawer="closed">' +
       '<aside class="sidebar" aria-label="' + esc(t('Main navigation')) + '">' +
-        '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub" title="' + esc(store.settings().project || '') + '">' + esc(store.settings().project || '') + '</span></span></div>' +
+        '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(t('Admin panel')) + '</span></span></div>' +
         '<nav class="nav">' + nav + '</nav>' +
         '<div class="sidebar-foot"><button class="btn btn-ghost btn-sm collapse-btn" id="collapse-btn" aria-label="' + esc(t('Collapse sidebar')) + '" title="' + esc(t('Collapse sidebar')) + '">' + App.icon('panelLeft') + '<span class="nav-text">' + esc(t('Collapse')) + '</span></button></div>' +
       '</aside>' +
@@ -74,44 +134,51 @@
             '<div class="global-search" role="search">' + App.icon('search', 'icon-sm') +
               '<input class="input" id="gsearch" type="search" autocomplete="off" placeholder="' + esc(t('Search farmers or surveys')) + '" aria-label="' + esc(t('Search farmers or surveys')) + '" aria-controls="gsearch-results" aria-expanded="false">' +
               '<span class="kbd" aria-hidden="true">/</span><div class="search-results" id="gsearch-results" hidden></div></div>' +
-            '<span id="offline-slot"></span><span id="sync-slot"></span>' +
-            '<span class="season-chip" title="' + esc(t('Current survey season')) + '"><span class="season-dot"></span><span class="label-long">' + esc(t('Season')) + '</span><strong>' + esc(App.ui.label(season)) + '</strong></span>' +
-            '<label class="sr-only" for="lang">' + esc(t('Language')) + '</label>' +
-            '<select class="lang-select" id="lang"><option value="en"' + (App.i18n.lang === 'en' ? ' selected' : '') + '>English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select>' +
-            '<div class="menu-wrap"><button class="user-btn" data-menu="user-menu" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t('Account')) + '"><span class="avatar">' + esc(App.ui.initials(me.name)) + '</span><span class="user-meta"><span class="name">' + esc(me.name) + '</span><br><span class="role">' + esc(App.roleLabel(me.role)) + '</span></span></button>' +
-              '<div class="menu" id="user-menu" role="menu" hidden><div style="padding:8px 10px 6px"><div style="font-weight:600">' + esc(me.name) + '</div><div class="meta">' + esc(me.email) + '</div></div><div class="menu-sep"></div>' +
-              '<a class="menu-item" role="menuitem" href="#/settings">' + App.icon('settings') + '<span>' + esc(t('Settings')) + '</span></a>' +
-              '<button class="menu-item" role="menuitem" data-action="logout">' + App.icon('logout') + '<span>' + esc(t('Sign out')) + '</span></button></div></div>' +
+            '<span id="offline-slot"></span><span id="sync-slot"></span>' + seasonChipHTML() + userMenuHTML(me) +
           '</div>' +
         '</header>' +
         '<main id="main" class="content" tabindex="-1"></main>' +
       '</div>' +
-      '<nav class="bottom-nav" aria-label="' + esc(t('Quick navigation')) + '">' + bottom + '</nav>' +
+      '<nav class="bottom-nav" aria-label="' + esc(t('Quick navigation')) + '">' + bottomHTML(ADMIN_BOTTOM, activeKey) + '</nav>' +
     '</div>';
   }
 
   function bindShell() {
     const shell = document.getElementById('shell');
-    document.getElementById('collapse-btn').onclick = () => {
+    const on = (id, fn) => { const x = document.getElementById(id); if (x) x.onclick = fn; };
+    on('collapse-btn', () => {
       const c = shell.dataset.collapsed !== 'true';
       shell.dataset.collapsed = String(c); store.setPref('sidebarCollapsed', c);
-    };
-    document.getElementById('menu-toggle').onclick = () => { shell.dataset.drawer = 'open'; const f = shell.querySelector('.nav-item'); f && f.focus(); };
-    document.getElementById('scrim').onclick = () => { shell.dataset.drawer = 'closed'; };
-    shell.querySelector('.sidebar').addEventListener('click', e => { if (e.target.closest('.nav-item')) shell.dataset.drawer = 'closed'; });
+    });
+    on('menu-toggle', () => { shell.dataset.drawer = 'open'; const f = shell.querySelector('.nav-item'); f && f.focus(); });
+    on('scrim', () => { shell.dataset.drawer = 'closed'; });
+    const sidebar = shell.querySelector('.sidebar');
+    if (sidebar) sidebar.addEventListener('click', e => { if (e.target.closest('.nav-item')) shell.dataset.drawer = 'closed'; });
     document.getElementById('lang').onchange = e => { App.i18n.set(e.target.value); store.setPref('lang', e.target.value); full(); };
     shell.addEventListener('click', e => {
-      if (e.target.closest('[data-action="logout"]')) {
-        const n = App.sync.configured() ? App.sync.pending() : 0;
-        App.ui.confirm({ title: t('Sign out?'), body: esc(n ? t('{n} changes have not been uploaded yet. They stay on this device and upload after the next sign-in.', { n }) : t('Your survey drafts stay saved on this device.')), confirmText: t('Sign out') })
-          .then(async ok => { if (!ok) return; if (App.sync.configured()) await App.sync.signOut(); store.signOut(); location.hash = '#/dashboard'; full(); });
-      }
+      if (e.target.closest('[data-action="logout"]')) App.signOutFlow();
     });
     bindSearch();
     updateOffline();
+    updateBadges();
     renderSyncChip();
     document.getElementById('sync-slot').addEventListener('click', e => { if (e.target.closest('.sync-chip')) syncNow(true); });
   }
+
+  /** Sign out with a reminder about anything not yet uploaded. */
+  App.signOutFlow = function () {
+    const n = App.sync.configured() ? App.sync.pending() : 0;
+    App.ui.confirm({ title: t('Sign out?'), body: esc(n ? t('{n} changes have not been uploaded yet. They stay on this device and upload after the next sign-in.', { n }) : t('Your survey drafts stay saved on this device.')), confirmText: t('Sign out') })
+      .then(async ok => { if (!ok) return; if (App.sync.configured()) await App.sync.signOut(); store.signOut(); history.replaceState(null, '', '#/'); full(); });
+  };
+  /** Count of surveys waiting for review, shown next to "Review queue". */
+  function updateBadges() {
+    const els = document.querySelectorAll('[data-badge="review"]');
+    if (!els.length) return;
+    const n = App.awaitingReview().length;
+    els.forEach(b => { b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n; b.setAttribute('aria-label', t('{n} waiting for review', { n })); });
+  }
+  store.onSave(updateBadges);
 
   /* ------------------------------------------------------------ Sync status */
   function renderSyncChip() {
@@ -142,6 +209,7 @@
     else if (manual) App.ui.toast(App.sync.status().error ? t('Sync stopped: {m}', { m: App.sync.status().error }) : t('Synced. {n} updates received.', { n: r.pulled }), App.sync.status().error ? 'error' : 'success');
     if ((r.pulled || r.renumbered.length || r.matched.length) && !document.body.classList.contains('in-survey') && !document.querySelector('#modal-root .modal')) App.rerender();
   };
+  App.syncNow = manual => syncNow(manual);
   async function syncNow(manual) {
     if (!App.sync.configured()) return;
     if (!App.sync.signedIn()) return reauth();
@@ -177,6 +245,7 @@
   function bindSearch() {
     const input = document.getElementById('gsearch');
     const box = document.getElementById('gsearch-results');
+    if (!input) return;
     let idx = -1;
     const run = () => {
       const q = input.value.trim().toLowerCase();
@@ -212,6 +281,12 @@
   App.setHeader = function (crumbs) {
     const el = document.getElementById('crumbs');
     if (!el) return;
+    if (App.side() === 'field') {
+      // Field users see their own work: shared pages point their crumbs at the field equivalents.
+      const mine = { label: t('My surveys'), href: '#/my-surveys' };
+      crumbs = crumbs.map(c => (c.href === '#/records' || c.href === '#/reports') ? mine : c.href === '#/dashboard' ? { label: t('Home'), href: '#/home' } : c);
+      const bar = el.closest('.field-sub'); if (bar) bar.hidden = crumbs.length < 2;
+    }
     el.innerHTML = crumbs.map((c, i) => {
       const last = i === crumbs.length - 1;
       return (i ? '<span class="sep" aria-hidden="true">/</span>' : '') + (last ? '<span class="current" aria-current="page">' + esc(c.label) + '</span>' : '<a href="' + c.href + '">' + esc(c.label) + '</a>');
@@ -220,17 +295,28 @@
   };
 
   /* ------------------------------------------------------------ Sign-in */
+  /* Prototype sign-in: two entry points, one per side of the app. */
+  let loginSide = null;
   function loginHTML() {
     if (App.sync.configured()) return serverLoginHTML();
-    const users = store.users().filter(u => u.active);
+    loginSide = loginSide || store.prefs.loginSide || 'field';
+    const admin = loginSide === 'admin';
+    const users = store.users().filter(u => u.active && (admin ? u.role !== 'surveyor' : u.role === 'surveyor'));
+    const sideBtn = (key, icon, title, sub) => '<button type="button" class="side-opt" role="radio" data-side="' + key + '" aria-checked="' + (loginSide === key) + '"' + (loginSide === key ? '' : ' tabindex="-1"') + '>' +
+      '<span class="side-ico">' + App.icon(icon) + '</span><span><span class="side-title">' + esc(t(title)) + '</span><span class="side-sub">' + esc(t(sub)) + '</span></span></button>';
     return '<div class="login"><div class="login-card">' +
       '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(store.settings().institution || '') + '</span></span></div>' +
       '<div class="panel"><div class="panel-body" style="padding:24px">' +
-      '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:18px">' + esc(t('Choose your account to continue.')) + '</p>' +
-      '<form id="login-form" class="stack"><div class="field"><label for="login-user">' + esc(t('Account')) + '</label><select class="select" id="login-user">' +
-      users.map(u => '<option value="' + u.id + '">' + esc(u.name + ' — ' + App.roleLabel(u.role)) + '</option>').join('') + '</select></div>' +
+      '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:16px">' + esc(t('Choose where you are signing in to.')) + '</p>' +
+      '<div class="side-switch" role="radiogroup" aria-label="' + esc(t('Sign in to')) + '">' +
+        sideBtn('field', 'clipboardList', 'Field app', 'Surveyors collecting data') +
+        sideBtn('admin', 'userCog', 'Admin panel', 'Review, reports, users, settings') +
+      '</div>' +
+      '<form id="login-form" class="stack"><div class="field"><label for="login-user">' + esc(admin ? t('Administrator or researcher') : t('Surveyor')) + '</label>' +
+      (users.length ? '<select class="select" id="login-user">' + users.map(u => '<option value="' + u.id + '">' + esc(u.name + (admin ? ' — ' + App.roleLabel(u.role) : '')) + '</option>').join('') + '</select>'
+        : '<p class="meta">' + esc(t('No active account of this type. An administrator can add one in User Management.')) + '</p>') + '</div>' +
       '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div>' +
-      '<button class="btn btn-primary btn-lg" type="submit">' + esc(t('Sign in')) + '</button></form>' +
+      '<button class="btn btn-primary btn-lg" type="submit"' + (users.length ? '' : ' disabled') + '>' + esc(admin ? t('Open admin panel') : t('Open field app')) + '</button></form>' +
       '<div class="notice info mt-16">' + App.icon('info', 'icon-sm') + '<span>' + esc(t('Prototype sign-in without passwords. Connect your institution\'s authentication before deployment.')) + '</span></div>' +
       '</div></div></div></div>';
   }
@@ -245,7 +331,7 @@
         '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div>' +
         '<span class="field-error" id="login-err" role="alert" hidden></span>' +
         '<button class="btn btn-primary btn-lg" type="submit">' + esc(t('Sign in')) + '</button></form>' +
-      '<p class="meta mt-16">' + esc(t('An internet connection is needed for the first sign-in. After that the app works offline.')) + '</p>' +
+      '<p class="meta mt-16">' + esc(t('Surveyors open the field app; administrators and researchers open the admin panel. An internet connection is needed for the first sign-in, after that the app works offline.')) + '</p>' +
       '</div></div></div></div>';
   }
   function showLogin() {
@@ -254,10 +340,17 @@
     document.title = t('Sign in') + ' · ' + t('Farm Carbon Survey');
     document.getElementById('login-lang').onchange = e => { App.i18n.set(e.target.value); store.setPref('lang', e.target.value); showLogin(); };
     if (App.sync.configured()) return bindServerLogin();
+    const opts = [...document.querySelectorAll('.side-opt')];
+    const pick = side => { loginSide = side; store.setPref('loginSide', side); showLogin(); const b = document.querySelector('.side-opt[aria-checked="true"]'); b && b.focus(); };
+    opts.forEach(b => {
+      b.onclick = () => pick(b.dataset.side);
+      b.onkeydown = e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); pick(loginSide === 'admin' ? 'field' : 'admin'); } };
+    });
     document.getElementById('login-form').onsubmit = e => {
       e.preventDefault();
-      store.signIn(document.getElementById('login-user').value);
-      if (!location.hash || location.hash === '#/' ) location.hash = '#/dashboard';
+      const sel = document.getElementById('login-user'); if (!sel) return;
+      store.signIn(sel.value);
+      history.replaceState(null, '', App.homeHash());
       full();
     };
   }
@@ -274,7 +367,7 @@
         store.save();
         btn.innerHTML = '<span class="spinner"></span> ' + esc(t('Downloading project data…'));
         await App.sync.sync();
-        if (!location.hash || location.hash === '#/') location.hash = '#/dashboard';
+        if (!prev || prev.userId !== me.id || !location.hash || location.hash === '#/') history.replaceState(null, '', App.homeHash());
         full();
         if (prev && prev.userId !== me.id) App.ui.toast(t('Signed in as {n}.', { n: me.name }), 'info');
       } catch (x) {
@@ -285,9 +378,9 @@
 
   /* ------------------------------------------------------------ Router */
   function parse() {
-    const raw = (location.hash || '#/dashboard').slice(1);
+    const raw = (location.hash || '#/').slice(1);
     const [path, qs] = raw.split('?');
-    return { path: path || '/dashboard', query: new URLSearchParams(qs || '') };
+    return { path: path || '/', query: new URLSearchParams(qs || ''), qs: qs || '' };
   }
   let currentNav = null;
   function render() {
@@ -295,17 +388,23 @@
     cleanup = null;
     App.ui.closeMenus();
     if (!store.me()) return showLogin();
-    const { path, query } = parse();
+    const { path, query, qs } = parse();
+    const side = App.side();
     let match = null;
-    for (const [re, page, nav, surveyMode] of ROUTES) { const m = path.match(re); if (m) { match = { page, nav, params: m.slice(1).map(decodeURIComponent), surveyMode }; break; } }
-    if (!match) { location.replace('#/dashboard'); return; }
-    if (!document.getElementById('shell') || currentNav !== match.nav) {
-      if (!document.getElementById('shell')) { document.getElementById('app').innerHTML = shellHTML(match.nav); bindShell(); }
-      document.querySelectorAll('.nav-item, .bottom-nav a').forEach(a => {
-        const key = NAV.find(n => n.href === a.getAttribute('href'));
-        const bottomKey = { '#/dashboard': 'dashboard', '#/farmers': 'farmers', '#/survey/new': 'new', '#/records': 'records', '#/reports': 'reports' }[a.getAttribute('href')];
-        const k = key ? key.key : bottomKey;
-        if (k === match.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    for (const [re, page, nav, surveyMode, only] of ROUTES) { const m = path.match(re); if (m) { match = { page, nav, params: m.slice(1).map(decodeURIComponent), surveyMode, only }; break; } }
+    if (!match) { location.replace(App.homeHash()); return; }
+    if (match.only && match.only !== side) {
+      // A page of the other side: go to this side's equivalent, or home.
+      const to = SWAP[side][path];
+      location.replace(to ? '#' + to + (qs && !to.includes('?') ? '?' + qs : '') : App.homeHash());
+      return;
+    }
+    if (side === 'field' && match.nav === 'records') match.nav = 'mine';
+    const shellEl = document.getElementById('shell');
+    if (!shellEl || shellEl.dataset.side !== side || currentNav !== match.nav) {
+      if (!shellEl || shellEl.dataset.side !== side) { document.getElementById('app').innerHTML = shellHTML(match.nav); bindShell(); }
+      document.querySelectorAll('[data-nav]').forEach(a => {
+        if (a.dataset.nav === match.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
       currentNav = match.nav;
     }
@@ -320,7 +419,7 @@
       cleanup = fn({ el: main, params: match.params, query });
     } catch (err) {
       console.error(err);
-      main.innerHTML = '<div class="panel">' + App.ui.empty('alertTriangle', t('Something went wrong'), t('This page could not be displayed. Your saved data is not affected.'), '<a class="btn" href="#/dashboard">' + esc(t('Go to dashboard')) + '</a>') + '</div>';
+      main.innerHTML = '<div class="panel">' + App.ui.empty('alertTriangle', t('Something went wrong'), t('This page could not be displayed. Your saved data is not affected.'), '<a class="btn" href="' + App.homeHash() + '">' + esc(t('Go to home page')) + '</a>') + '</div>';
     }
     if (!App._keepScroll) window.scrollTo(0, 0);
     App._keepScroll = false;
