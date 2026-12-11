@@ -255,8 +255,8 @@
     'The key was not accepted. Copy the anon / publishable key from Project Settings → API.': 'કી સ્વીકારાઈ નહીં. Project Settings → API માંથી anon / publishable કી નકલ કરો.',
     'Add a user': 'વપરાશકર્તા ઉમેરો', 'Could not update the account on the server: {m}': 'સર્વર પર ખાતું અપડેટ થઈ શક્યું નહીં: {m}',
     'In the Supabase dashboard, open Authentication → Users → Add user, and enter the person\'s email and a temporary password.': 'Supabase dashboard માં Authentication → Users → Add user ખોલો અને વ્યક્તિનો ઇમેઇલ તથા કામચલાઉ પાસવર્ડ લખો.',
-    'Press Sync now in the top bar. The new account appears here as a Surveyor.': 'ટોચની પટ્ટીમાં "હમણાં સિંક કરો" દબાવો. નવું ખાતું અહીં સર્વેયર તરીકે દેખાશે.',
-    'Change the role here if the person is a researcher or administrator, and share the sign-in details with them.': 'વ્યક્તિ સંશોધક કે વહીવટકર્તા હોય તો અહીં ભૂમિકા બદલો, અને સાઇન ઇનની વિગતો તેમને આપો.',
+    'Press Sync now in the top bar. The new account appears here as an inactive Surveyor.': 'ટોચની પટ્ટીમાં હમણાં સિંક કરો દબાવો. નવું ખાતું અહીં નિષ્ક્રિય સર્વેયર તરીકે દેખાશે.',
+    'Open its menu and choose Reactivate, change the role if the person is a researcher or administrator, then share the sign-in details with them.': 'તેનું મેનુ ખોલી ફરી સક્રિય કરો પસંદ કરો, વ્યક્તિ સંશોધક કે એડમિનિસ્ટ્રેટર હોય તો ભૂમિકા બદલો, પછી સાઇન ઇન વિગતો તેમને આપો.',
 
     // Mehsana questionnaire
     'Not applicable': 'લાગુ પડતું નથી', 'n/a': 'લાગુ નથી', 'this season': 'આ ઋતુમાં', 'Respondent type': 'ઉત્તરદાતાનો પ્રકાર', 'Last respondent': 'છેલ્લા ઉત્તરદાતા',

@@ -89,8 +89,8 @@
     const m = App.ui.modal({
       title: t('Add a user'), icon: 'user',
       body: '<ol style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px"><li>' + esc(t('In the Supabase dashboard, open Authentication → Users → Add user, and enter the person\'s email and a temporary password.')) + '</li>' +
-        '<li>' + esc(t('Press Sync now in the top bar. The new account appears here as a Surveyor.')) + '</li>' +
-        '<li>' + esc(t('Change the role here if the person is a researcher or administrator, and share the sign-in details with them.')) + '</li></ol>',
+        '<li>' + esc(t('Press Sync now in the top bar. The new account appears here as an inactive Surveyor.')) + '</li>' +
+        '<li>' + esc(t('Open its menu and choose Reactivate, change the role if the person is a researcher or administrator, then share the sign-in details with them.')) + '</li></ol>',
       foot: '<button class="btn btn-primary" data-cancel>' + esc(t('Done')) + '</button>'
     });
     m.querySelector('[data-cancel]').onclick = App.ui.closeModal;

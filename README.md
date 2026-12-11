@@ -113,11 +113,12 @@ The app works fully offline on each phone. Connected to a Supabase project, ever
 
 1. Create a project at supabase.com (region: Mumbai).
 2. SQL Editor → New query → paste `supabase/schema.sql` → Run.
-3. Authentication → Users → Add user: create your own account (email + password). Then run
-   `update public.profiles set role = 'admin' where email = 'you@your-institution.edu';`
-4. Project Settings → API: copy the **Project URL** and the **anon / publishable** key. Never use the `service_role` or secret key in the app.
-5. Either put both in `assets/js/config.js` before hosting (every phone is then connected automatically), or enter them on a device in **Settings → Server connection**.
-6. Add team members the same way (Authentication → Users). They appear in **User Management** as surveyors after the next sync; change roles there.
+3. Authentication → Users → Add user: create your own account (email + password, tick **Auto Confirm User**). Then run
+   `update public.profiles set role = 'admin', active = true where email = 'you@your-institution.edu';`
+4. Authentication → Sign In / Providers: turn off **Allow new users to sign up**. The publishable key is public, so this stops strangers from registering. Any account that does get created starts **inactive** and sees no data until an administrator activates it.
+5. Project Settings → API: copy the **Project URL** and the **anon / publishable** key. Never use the `service_role` or secret key in the app.
+6. Either put both in `assets/js/config.js` before hosting (every phone is then connected automatically), or enter them on a device in **Settings → Server connection**.
+7. Add team members the same way (Authentication → Users → Add user). After the next sync they appear in **User Management** as inactive surveyors: choose **Reactivate**, and change the role if needed.
 
 **How conflicts are handled**
 

@@ -25,7 +25,7 @@ create table if not exists public.profiles (
   email       text,
   phone       text,
   role        text not null default 'surveyor' check (role in ('admin', 'researcher', 'surveyor')),
-  active      boolean not null default true,
+  active      boolean not null default false,   -- new accounts wait for an administrator
   created_at  timestamptz not null default now()
 );
 
@@ -40,8 +40,11 @@ $$;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, name, email)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1)), new.email)
+  -- Every new account starts inactive: it can sign in but sees no data until an
+  -- administrator switches it on in User Management. This matters because the
+  -- publishable key is public, so anyone could try to register.
+  insert into public.profiles (id, name, email, active)
+  values (new.id, coalesce(new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1)), new.email, false)
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -176,6 +179,19 @@ drop policy if exists settings_write on public.settings;
 create policy settings_write on public.settings for all to authenticated
   using (public.my_role() in ('admin', 'researcher')) with check (public.my_role() in ('admin', 'researcher'));
 
+-- ---------------------------------------------------------------- Table access for the Data API
+-- Explicit grants, because newer Supabase projects do not always expose new tables
+-- automatically. Row-level security above still decides which rows each user sees.
+-- Records are never hard-deleted by the app (deleted = true), so no DELETE grant.
+grant usage on schema public to anon, authenticated;
+revoke all on public.profiles, public.farmers, public.surveys, public.settings, public.id_counters from anon;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.farmers, public.surveys, public.settings to authenticated;
+revoke all on public.id_counters from authenticated;
+revoke execute on function public.next_display_id(text, integer) from public, anon;
+grant execute on function public.next_display_id(text, integer) to authenticated;
+grant execute on function public.my_role() to authenticated;
+
 -- ---------------------------------------------------------------- Photos (Storage)
 insert into storage.buckets (id, name, public) values ('photos', 'photos', false) on conflict (id) do nothing;
 
@@ -190,7 +206,9 @@ create policy photos_update on storage.objects for update to authenticated
   using (bucket_id = 'photos' and public.my_role() is not null);
 
 -- ---------------------------------------------------------------- First administrator
--- 1. Authentication → Users → Add user (your email + password).
--- 2. Run:  update public.profiles set role = 'admin' where email = 'you@your-institution.edu';
--- Further accounts: add them the same way; they start as surveyors and the
--- administrator changes roles in the app (User Management).
+-- 1. Authentication → Users → Add user (your email + password, tick "Auto Confirm User").
+-- 2. Run:  update public.profiles set role = 'admin', active = true where email = 'you@your-institution.edu';
+-- Further accounts: add them the same way. They start as inactive surveyors;
+-- the administrator activates them and sets the role in the app (User Management).
+-- Recommended: Authentication → Sign In / Providers → turn off "Allow new users to sign up",
+-- so only accounts you create can exist.
