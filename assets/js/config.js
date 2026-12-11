@@ -6,6 +6,6 @@
    Settings → Server connection instead. */
 window.App = window.App || {};
 App.config = {
-  supabaseUrl: '',   // e.g. 'https://abcd1234.supabase.co'
-  supabaseKey: ''    // anon / publishable key
+  supabaseUrl: 'https://aogyizvpdsbysenhmneb.supabase.co',   // e.g. 'https://abcd1234.supabase.co'
+  supabaseKey: 'sb_publishable_iPAawucQEZw-4nDJn5oj2A_KU25KyNX'    // anon / publishable key
 };
