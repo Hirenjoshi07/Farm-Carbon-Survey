@@ -1,0 +1,92 @@
+================================================================================
+MEHSANA FARM CARBON SURVEY - PROJECT UPDATE & CHANGE LOG
+Repository : https://github.com/Hirenjoshi07/Farm-Carbon-Survey
+Supabase   : carboncredit (aogyizvpdsbysenhmneb)
+================================================================================
+
+[2026-12-04] Commit 0c4b05e - Initial commit
+- Created repository with initial README.md.
+
+[2026-12-04] Commit 7aefd68 - Offline-first bilingual survey app + Supabase sync
+- Built core application shell (index.html, manifest.webmanifest, sw.js,
+  assets/css/app.css, assets/icon.svg).
+- Implemented 12-section / 76-question English + Gujarati survey engine
+  (assets/js/questionnaire.js, store.js, quality.js, photos.js, calc.js,
+  charts.js, ui.js, i18n.js, icons.js, seed.js).
+- Added pages for dashboard, farmers, survey, records, reports, admin, and
+  printable paper form (assets/js/pages/*.js).
+- Added offline-first Supabase sync client (assets/js/sync.js), config.js,
+  and initial database schema (supabase/schema.sql).
+
+[2026-12-08] Commit 3a344fc - Separate Admin panel and Field app + Review queue
+- Split interface by role: Field app for surveyors (Home, New Survey,
+  My surveys, Farmers, Profile) and Admin panel for administrators/researchers
+  (Dashboard, Review queue, Farmers, Survey Records, Tree Inventory,
+  Emission Reports, Analytics, User Management, Settings).
+- Added assets/js/pages/field.js and assets/js/pages/review.js.
+- Added role-based route redirects between field and admin views in app.js.
+- Updated sw.js, app.css, i18n.js, seed.js, store.js, records.js, survey.js,
+  dashboard.js, and README.md.
+
+[2026-12-11] Commit 6941c3a - Configure Supabase URL and publishable key
+- Updated assets/js/config.js with Supabase project URL
+  (https://aogyizvpdsbysenhmneb.supabase.co) and public publishable key.
+- Bumped sw.js cache VERSION to fcs-v6.
+
+[2026-12-11] Commit 1120a9f - Pre-launch schema hardening & non-blocking fonts
+- Updated supabase/schema.sql: new profiles default to active = false;
+  explicit Data API grants for authenticated role (no anon table access,
+  no DELETE grants).
+- Updated index.html so Google Fonts load without blocking start-up.
+- Updated .gitignore, README.md, assets/js/i18n.js, assets/js/pages/admin.js,
+  and bumped sw.js VERSION to fcs-v7.
+
+[2026-12-15] Commit f3bace2 - Database migrations, Auth & Protected Routes
+- Applied Supabase migrations:
+  1. 20261215054554_init_farm_carbon_survey: created public.profiles,
+     public.farmers, public.surveys, public.settings, public.id_counters,
+     private storage bucket "photos", triggers (handle_new_user, keep_newer),
+     next_display_id(), and RLS policies.
+  2. 20261215054656_harden_security_definer_functions: moved my_role() to
+     non-exposed private.my_role(), wrapped auth.uid()/private.my_role() in
+     (select ...) for RLS initPlan performance, unified profiles_update,
+     split settings write policies, set search_path on keep_newer(), and
+     revoked direct execute on handle_new_user().
+- Updated assets/js/app.js, store.js, sync.js, pages/survey.js,
+  pages/records.js, and i18n.js:
+  - Enforced Supabase Auth session check on route render and cleared stale
+    demo sessions when connected to Supabase.
+  - Added App.canEditSurvey() and App.canDeleteSurvey() guards to match RLS.
+  - Added Gujarati translations for auth/read-only messages.
+- Synced supabase/schema.sql and bumped sw.js VERSION to fcs-v8.
+
+[2026-12-15] Commit 6c9a5b7 - Admin/Field login flow, in-app user creation, fresh DB
+- Applied Supabase migration:
+  3. 20261215090326_admin_user_management_rpc: added admin-only RPCs
+     public.admin_create_user() and public.admin_reset_password() (requiring
+     auth.uid() and private.my_role() = 'admin').
+- Cleared all previous records in Supabase (farmers, surveys, settings,
+  id_counters, profiles, auth.users) for a clean start.
+- Generated 4 active accounts in Supabase Auth + public.profiles:
+  - Admin (admin / admin@farmcarbon.app, role: admin)
+  - Field User 1 (user1 / user1@farmcarbon.app, role: surveyor)
+  - Field User 2 (user2 / user2@farmcarbon.app, role: surveyor)
+  - Field User 3 (user3 / user3@farmcarbon.app, role: surveyor)
+- Updated assets/js/app.js, sync.js, store.js, and pages/admin.js:
+  - Added Field User vs Admin Login selector with role validation on sign-in.
+  - Added short User ID login support (maps plain IDs to @farmcarbon.app).
+  - Replaced external-dashboard user creation modal with in-app Add user and
+    password reset inside User Management.
+- Synced supabase/schema.sql and bumped sw.js VERSION to fcs-v9.
+
+[2026-12-15] Commit ea41de5 - Service worker network-first caching fix
+- Updated sw.js (VERSION = fcs-v10) to use network-first with offline cache
+  fallback for same-origin app files and cache: 'reload' during install, so
+  deployed updates load immediately without stale cached login screens.
+
+[2026-12-15] Current Update - Added CHANGELOG.txt project update log
+- Created CHANGELOG.txt in the project root documenting all work done so far
+  (commits, Supabase migrations, auth/route changes, and user setup).
+- Going forward, every code update will append an entry here, migrate
+  Supabase if needed, and push to GitHub.
+================================================================================
