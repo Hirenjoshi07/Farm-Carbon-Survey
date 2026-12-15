@@ -220,8 +220,9 @@
   /** Session expired while working: sign in again without leaving the page. */
   function reauth() {
     const me = store.me();
+    const shownId = me ? (App.sync.userIdLabel ? App.sync.userIdLabel(me.email) : me.email) : '';
     const m = App.ui.modal({ title: t('Sign in to sync'), icon: 'lock',
-      body: '<p style="margin-bottom:12px">' + esc(t('Your work is saved on this device. Sign in again to upload it.')) + '</p><div class="stack" style="gap:12px"><div class="field"><label for="ra-email">' + esc(t('Email')) + '</label><input class="input" id="ra-email" type="email" value="' + esc(me ? me.email : '') + '"></div>' +
+      body: '<p style="margin-bottom:12px">' + esc(t('Your work is saved on this device. Sign in again to upload it.')) + '</p><div class="stack" style="gap:12px"><div class="field"><label for="ra-email">' + esc(t('User ID or Email')) + '</label><input class="input" id="ra-email" type="text" autocomplete="username" value="' + esc(shownId) + '"></div>' +
         '<div class="field"><label for="ra-pw">' + esc(t('Password')) + '</label><input class="input" id="ra-pw" type="password" autocomplete="current-password"></div><span class="field-error" id="ra-err" hidden></span></div>',
       foot: '<button class="btn" data-cancel>' + esc(t('Cancel')) + '</button><button class="btn btn-primary" data-ok>' + esc(t('Sign in')) + '</button>' });
     m.querySelector('[data-cancel]').onclick = App.ui.closeModal;
@@ -229,7 +230,7 @@
       const er = m.querySelector('#ra-err'); er.hidden = true;
       try {
         const u = await App.sync.signIn(m.querySelector('#ra-email').value.trim(), m.querySelector('#ra-pw').value);
-        if (me && u.id !== me.id) throw new Error(t('Sign in with the same account that is using this device ({e}).', { e: me.email }));
+        if (me && u.id !== me.id) throw new Error(t('Sign in with the same account that is using this device ({e}).', { e: shownId }));
         App.ui.closeModal(); syncNow(true);
       } catch (x) { er.textContent = x.message; er.hidden = false; }
     };
@@ -323,31 +324,44 @@
       '</div></div></div></div>';
   }
   function serverLoginHTML() {
+    loginSide = loginSide || store.prefs.loginSide || 'field';
+    const admin = loginSide === 'admin';
+    const sideBtn = (key, icon, title, sub) => '<button type="button" class="side-opt" role="radio" data-side="' + key + '" aria-checked="' + (loginSide === key) + '"' + (loginSide === key ? '' : ' tabindex="-1"') + '>' +
+      '<span class="side-ico">' + App.icon(icon) + '</span><span><span class="side-title">' + esc(t(title)) + '</span><span class="side-sub">' + esc(t(sub)) + '</span></span></button>';
     return '<div class="login"><div class="login-card">' +
       '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(store.settings().institution || '') + '</span></span></div>' +
       '<div class="panel"><div class="panel-body" style="padding:24px">' +
-      '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:18px">' + esc(t('Use the account your administrator created for you.')) + '</p>' +
+      '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:16px">' + esc(t('Choose Admin or Field User login.')) + '</p>' +
+      '<div class="side-switch" role="radiogroup" aria-label="' + esc(t('Sign in to')) + '">' +
+        sideBtn('field', 'clipboardList', 'Field User', 'Surveyors adding farm data') +
+        sideBtn('admin', 'userCog', 'Admin Login', 'Create users, review & settings') +
+      '</div>' +
       '<form id="login-form" class="stack" novalidate>' +
-        '<div class="field"><label for="login-email">' + esc(t('Email')) + '</label><input class="input" id="login-email" type="email" autocomplete="username" required></div>' +
+        '<div class="field"><label for="login-email">' + esc(admin ? t('Admin User ID or Email') : t('User ID or Email')) + '</label><input class="input" id="login-email" type="text" autocomplete="username" placeholder="' + esc(admin ? 'e.g. admin' : 'e.g. user1') + '" required></div>' +
         '<div class="field"><label for="login-pw">' + esc(t('Password')) + '</label><input class="input" id="login-pw" type="password" autocomplete="current-password" required></div>' +
         '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div>' +
         '<span class="field-error" id="login-err" role="alert" hidden></span>' +
-        '<button class="btn btn-primary btn-lg" type="submit">' + esc(t('Sign in')) + '</button></form>' +
-      '<p class="meta mt-16">' + esc(t('Surveyors open the field app; administrators and researchers open the admin panel. An internet connection is needed for the first sign-in, after that the app works offline.')) + '</p>' +
+        '<button class="btn btn-primary btn-lg" type="submit">' + esc(admin ? t('Sign in to Admin Panel') : t('Sign in to Field App')) + '</button></form>' +
+      '<p class="meta mt-16">' + esc(admin
+        ? t('Administrators create field user accounts in User Management and review submitted surveys.')
+        : t('Use the User ID and password created by your administrator. Works offline after first sign-in.')) + '</p>' +
       '</div></div></div></div>';
   }
-  function showLogin() {
-    document.body.classList.remove('in-survey');
-    document.getElementById('app').innerHTML = loginHTML();
-    document.title = t('Sign in') + ' · ' + t('Farm Carbon Survey');
-    document.getElementById('login-lang').onchange = e => { App.i18n.set(e.target.value); store.setPref('lang', e.target.value); showLogin(); };
-    if (App.sync.configured()) return bindServerLogin();
+  function bindSideSwitch() {
     const opts = [...document.querySelectorAll('.side-opt')];
     const pick = side => { loginSide = side; store.setPref('loginSide', side); showLogin(); const b = document.querySelector('.side-opt[aria-checked="true"]'); b && b.focus(); };
     opts.forEach(b => {
       b.onclick = () => pick(b.dataset.side);
       b.onkeydown = e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); pick(loginSide === 'admin' ? 'field' : 'admin'); } };
     });
+  }
+  function showLogin() {
+    document.body.classList.remove('in-survey');
+    document.getElementById('app').innerHTML = loginHTML();
+    document.title = t('Sign in') + ' · ' + t('Farm Carbon Survey');
+    document.getElementById('login-lang').onchange = e => { App.i18n.set(e.target.value); store.setPref('lang', e.target.value); showLogin(); };
+    bindSideSwitch();
+    if (App.sync.configured()) return bindServerLogin();
     document.getElementById('login-form').onsubmit = e => {
       e.preventDefault();
       const sel = document.getElementById('login-user'); if (!sel) return;
@@ -357,15 +371,25 @@
     };
   }
   function bindServerLogin() {
+    const admin = loginSide === 'admin';
+    const submitLabel = admin ? t('Sign in to Admin Panel') : t('Sign in to Field App');
     document.getElementById('login-form').onsubmit = async e => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]'), er = document.getElementById('login-err');
-      const email = document.getElementById('login-email').value.trim(), pw = document.getElementById('login-pw').value;
+      const loginId = document.getElementById('login-email').value.trim(), pw = document.getElementById('login-pw').value;
       er.hidden = true;
-      if (!email || !pw) { er.textContent = t('Enter your email and password.'); er.hidden = false; return; }
+      if (!loginId || !pw) { er.textContent = t('Enter your User ID / email and password.'); er.hidden = false; return; }
       btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + esc(t('Signing in…'));
       try {
-        const me = await App.sync.signIn(email, pw);
+        const me = await App.sync.signIn(loginId, pw);
+        if (admin && me.role === 'surveyor') {
+          await App.sync.signOut();
+          throw new Error(t('This account is a Field User. Switch to Field User login.'));
+        }
+        if (!admin && me.role !== 'surveyor') {
+          await App.sync.signOut();
+          throw new Error(t('This is an Admin / Researcher account. Switch to Admin Login.'));
+        }
         if (store.db.demo) { store.reset(false); }
         const prev = store.db.session;
         store.db.session = { userId: me.id, at: new Date().toISOString() };
@@ -376,7 +400,7 @@
         full();
         if (prev && prev.userId !== me.id) App.ui.toast(t('Signed in as {n}.', { n: me.name }), 'info');
       } catch (x) {
-        er.textContent = x.message; er.hidden = false; btn.disabled = false; btn.textContent = t('Sign in');
+        er.textContent = x.message; er.hidden = false; btn.disabled = false; btn.textContent = submitLabel;
       }
     };
   }

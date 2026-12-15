@@ -88,10 +88,23 @@
       throw Object.assign(new Error(t('Your session has expired. Sign in again to sync.')), { auth: true });
     }
   }
-  async function signIn(email, password) {
+  const ID_DOMAIN = 'farmcarbon.app';
+  function toEmail(v) {
+    const s = String(v || '').trim().toLowerCase();
+    if (!s) return '';
+    return s.includes('@') ? s : (s + '@' + ID_DOMAIN);
+  }
+  function userIdLabel(email) {
+    const s = String(email || '').trim();
+    const suf = '@' + ID_DOMAIN;
+    return s.toLowerCase().endsWith(suf) ? s.slice(0, -suf.length) : s;
+  }
+
+  async function signIn(loginId, password) {
+    const email = toEmail(loginId);
     let r;
     try { r = await http('/auth/v1/token?grant_type=password', { method: 'POST', user: false, body: { email, password } }); }
-    catch (e) { if (e.status === 400 || e.status === 401) throw new Error(t('Email or password is not correct.')); throw e; }
+    catch (e) { if (e.status === 400 || e.status === 401) throw new Error(t('User ID / email or password is not correct.')); throw e; }
     setAuth(r);
     try {
       const profiles = await fetchProfiles();
@@ -121,6 +134,23 @@
   async function updateProfile(u) {
     await ensureToken();
     await http('/rest/v1/profiles?id=eq.' + encodeURIComponent(u.id), { method: 'PATCH', body: { name: u.name, phone: u.phone || null, role: u.role, active: u.active } });
+  }
+  async function createUser({ name, email, phone, role, password, active }) {
+    await ensureToken();
+    const row = await http('/rest/v1/rpc/admin_create_user', {
+      method: 'POST',
+      body: { p_email: toEmail(email), p_password: password, p_name: name, p_phone: phone || null, p_role: role || 'surveyor', p_active: active !== false }
+    });
+    const u = { id: row.id, name: row.name, email: row.email, phone: row.phone || '', role: row.role, active: row.active, createdAt: row.created_at, lastActive: null };
+    const db = store().db;
+    const idx = db.users.findIndex(x => x.id === u.id);
+    if (idx >= 0) db.users[idx] = u; else db.users.push(u);
+    store().save();
+    return u;
+  }
+  async function resetPassword(userId, password) {
+    await ensureToken();
+    await http('/rest/v1/rpc/admin_reset_password', { method: 'POST', body: { p_user_id: userId, p_password: password } });
   }
 
   /* ---------------------------------------------------------------- local bookkeeping */
@@ -381,7 +411,7 @@
   App.sync = {
     configured: () => !!cfg, signedIn: () => !!auth, connected: () => !!cfg && !!auth, fixedConfig: () => !!(cfg && cfg.fixed), url: () => cfg && cfg.url,
     status, onChange: fn => st.listeners.push(fn), sync, soon, pending,
-    signIn, signOut, ensureToken, fetchProfiles, updateProfile,
+    signIn, signOut, ensureToken, fetchProfiles, updateProfile, createUser, resetPassword, toEmail, userIdLabel,
     recordDeleted, settingsChanged, fetchPhoto, testConnection, connect, disconnect, keyProblem, uuid,
     _http: http
   };

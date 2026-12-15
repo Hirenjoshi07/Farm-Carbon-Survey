@@ -24,7 +24,8 @@
           const n = store.seasonSurveys(season).filter(s => s.surveyorId === u.id).length;
           const items = [{ label: t('Edit user'), icon: 'edit', action: 'edit', id: u.id }];
           if (u.id !== me.id) items.push('-', u.active ? { label: t('Deactivate'), icon: 'lock', action: 'toggle', id: u.id, danger: true } : { label: t('Reactivate'), icon: 'check', action: 'toggle', id: u.id });
-          return '<tr><td class="cell-title" data-label=""><div class="row"><span class="avatar">' + esc(App.ui.initials(u.name)) + '</span><div><span class="primary-cell">' + esc(u.name) + (u.id === me.id ? ' <span class="tag">' + esc(t('You')) + '</span>' : '') + '</span><div class="sub">' + esc(u.email) + '</div></div></div></td>' +
+          const idLabel = App.sync && App.sync.userIdLabel ? App.sync.userIdLabel(u.email) : u.email;
+          return '<tr><td class="cell-title" data-label=""><div class="row"><span class="avatar">' + esc(App.ui.initials(u.name)) + '</span><div><span class="primary-cell">' + esc(u.name) + (u.id === me.id ? ' <span class="tag">' + esc(t('You')) + '</span>' : '') + '</span><div class="sub">' + esc(idLabel) + (idLabel !== u.email ? ' · ' + esc(u.email) : '') + '</div></div></div></td>' +
             '<td data-label="' + esc(t('Role')) + '">' + esc(App.roleLabel(u.role)) + '</td><td class="nowrap" data-label="' + esc(t('Mobile')) + '">' + esc(u.phone || '—') + '</td>' +
             '<td class="num" data-label="' + esc(t('Surveys this season')) + '">' + n + '</td><td data-label="' + esc(t('Status')) + '">' + App.ui.status(u.active ? 'active' : 'inactive') + '</td>' +
             '<td class="nowrap muted" data-label="' + esc(t('Last active')) + '">' + esc(App.ui.relative(u.lastActive)) + '</td><td class="actions" data-label="">' + App.ui.menu(items, t('Actions for {n}', { n: u.name })) + '</td></tr>';
@@ -36,7 +37,7 @@
     };
     el.addEventListener('click', async e => {
       const a = e.target.closest('[data-action]'); if (!a) return;
-      if (a.dataset.action === 'add') { if (App.sync && App.sync.connected()) serverUserInfo(); else userDialog(null, draw); }
+      if (a.dataset.action === 'add') userDialog(null, draw);
       if (a.dataset.action === 'edit') userDialog(store.user(a.dataset.id), draw);
       if (a.dataset.action === 'toggle') {
         const u = store.user(a.dataset.id);
@@ -54,46 +55,61 @@
   };
 
   function userDialog(user, done) {
+    const server = !!(App.sync && App.sync.connected());
     const u = user ? { ...user } : { id: store.nextUserId(), name: '', email: '', phone: '', role: 'surveyor', active: true, createdAt: new Date().toISOString(), lastActive: null };
     const isMe = user && user.id === store.me().id;
+    const shownLogin = user && App.sync && App.sync.userIdLabel ? App.sync.userIdLabel(u.email) : u.email;
     const m = App.ui.modal({
       title: user ? t('Edit user') : t('Add user'), icon: 'user',
       body: '<div class="stack" style="gap:14px">' +
         '<div class="field"><label for="u-name">' + esc(t('Full name')) + '</label><input class="input" id="u-name" value="' + esc(u.name) + '"><span class="field-error" id="u-name-err" hidden></span></div>' +
-        '<div class="field"><label for="u-email">' + esc(t('Email')) + '</label><input class="input" id="u-email" type="email" value="' + esc(u.email) + '"><span class="field-error" id="u-email-err" hidden></span></div>' +
+        '<div class="field"><label for="u-email">' + esc(server ? t('User ID or Email') : t('Email')) + '</label><input class="input" id="u-email" type="' + (server ? 'text' : 'email') + '" placeholder="' + esc(server ? 'e.g. user4 or name@example.com' : '') + '" value="' + esc(shownLogin) + '"><span class="field-error" id="u-email-err" hidden></span></div>' +
+        (server ? '<div class="field"><label for="u-pw">' + esc(user ? t('New password (optional)') : t('Password')) + '</label><input class="input" id="u-pw" type="password" autocomplete="new-password" placeholder="' + esc(user ? t('Leave blank to keep current password') : t('At least 6 characters')) + '"><span class="field-error" id="u-pw-err" hidden></span></div>' : '') +
         '<div class="field"><label for="u-phone">' + esc(t('Mobile number')) + '</label><input class="input" id="u-phone" inputmode="numeric" maxlength="10" value="' + esc(u.phone) + '"></div>' +
         '<div class="field"><label for="u-role">' + esc(t('Role')) + '</label><select class="select" id="u-role"' + (isMe ? ' disabled' : '') + '>' + App.ui.options([{ v: 'surveyor', l: t('Surveyor') }, { v: 'researcher', l: t('Researcher') }, { v: 'admin', l: t('Administrator') }], u.role) + '</select>' + (isMe ? '<span class="hint">' + esc(t('You cannot change your own role.')) + '</span>' : '') + '</div></div>',
       foot: '<button class="btn" data-cancel>' + esc(t('Cancel')) + '</button><button class="btn btn-primary" data-ok>' + esc(user ? t('Save changes') : t('Add user')) + '</button>'
     });
     m.querySelector('[data-cancel]').onclick = App.ui.closeModal;
-    m.querySelector('[data-ok]').onclick = () => {
-      const v = id => m.querySelector('#' + id).value.trim();
+    m.querySelector('[data-ok]').onclick = async () => {
+      const v = id => { const el = m.querySelector('#' + id); return el ? el.value.trim() : ''; };
       let bad = false;
-      const err = (id, msg) => { const e = m.querySelector('#' + id + '-err'); e.innerHTML = msg ? App.icon('alertCircle', 'icon-xs') + esc(msg) : ''; e.hidden = !msg; if (msg && !bad) { m.querySelector('#' + id).focus(); bad = true; } };
+      const err = (id, msg) => { const e = m.querySelector('#' + id + '-err'); if (!e) return; e.innerHTML = msg ? App.icon('alertCircle', 'icon-xs') + esc(msg) : ''; e.hidden = !msg; if (msg && !bad) { m.querySelector('#' + id).focus(); bad = true; } };
       err('u-name', v('u-name') ? '' : t('Enter a name.'));
-      err('u-email', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('u-email')) ? (store.users().some(x => x.email === v('u-email') && x.id !== u.id) ? t('Another user has this email.') : '') : t('Enter a valid email address.'));
+      const rawLogin = v('u-email');
+      const resolvedEmail = server ? App.sync.toEmail(rawLogin) : rawLogin;
+      const validLogin = server ? (/^[a-z0-9._-]+$/i.test(rawLogin) || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rawLogin)) : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rawLogin);
+      if (!user || !server) {
+        err('u-email', validLogin ? (store.users().some(x => x.email.toLowerCase() === resolvedEmail.toLowerCase() && x.id !== u.id) ? t('Another user has this User ID or email.') : '') : t('Enter a valid User ID (letters, numbers, ., _, -) or email address.'));
+      }
+      const pw = server && m.querySelector('#u-pw') ? m.querySelector('#u-pw').value : '';
+      if (server && (!user || pw)) {
+        err('u-pw', pw.length >= 6 ? '' : t('Password must be at least 6 characters.'));
+      }
       if (bad) return;
-      Object.assign(u, { name: v('u-name'), email: v('u-email'), phone: v('u-phone'), role: isMe ? u.role : v('u-role') });
-      const before = user ? { ...user } : null;
-      store.saveUser(u).then(() => {
+
+      const btn = m.querySelector('[data-ok]');
+      btn.disabled = true;
+      try {
+        if (server && !user) {
+          await App.sync.createUser({ name: v('u-name'), email: resolvedEmail, phone: v('u-phone'), role: v('u-role'), password: pw, active: true });
+          App.ui.closeModal();
+          App.ui.toast(t('{n} added.', { n: v('u-name') }));
+          done();
+          return;
+        }
+        const before = user ? { ...user } : null;
+        Object.assign(u, { name: v('u-name'), email: server ? u.email : resolvedEmail, phone: v('u-phone'), role: isMe ? u.role : v('u-role') });
+        await store.saveUser(u);
+        if (server && pw) await App.sync.resetPassword(u.id, pw);
         App.ui.closeModal();
         App.ui.toast(user ? t('User updated.') : t('{n} added.', { n: u.name }));
         done();
-      }).catch(err => { if (before) store.saveUser(before).catch(() => {}); App.ui.toast(t('Could not update the account on the server: {m}', { m: err.message }), 'error'); });
+      } catch (errMsg) {
+        btn.disabled = false;
+        App.ui.toast(t('Could not update the account on the server: {m}', { m: errMsg.message }), 'error');
+      }
     };
-    if (App.sync && App.sync.connected()) { m.querySelector('#u-email').disabled = true; }
-  }
-
-  /** With a server, accounts are created in Supabase Auth; roles are then set here. */
-  function serverUserInfo() {
-    const m = App.ui.modal({
-      title: t('Add a user'), icon: 'user',
-      body: '<ol style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px"><li>' + esc(t('In the Supabase dashboard, open Authentication → Users → Add user, and enter the person\'s email and a temporary password.')) + '</li>' +
-        '<li>' + esc(t('Press Sync now in the top bar. The new account appears here as an inactive Surveyor.')) + '</li>' +
-        '<li>' + esc(t('Open its menu and choose Reactivate, change the role if the person is a researcher or administrator, then share the sign-in details with them.')) + '</li></ol>',
-      foot: '<button class="btn btn-primary" data-cancel>' + esc(t('Done')) + '</button>'
-    });
-    m.querySelector('[data-cancel]').onclick = App.ui.closeModal;
+    if (server && user) { m.querySelector('#u-email').disabled = true; }
   }
 
   function mergeSummary(r, nFiles, failed) {

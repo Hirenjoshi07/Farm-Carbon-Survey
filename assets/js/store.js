@@ -11,8 +11,7 @@
     // Version 2 = Mehsana questionnaire; version 3 adds survey reviews. Old demonstration data is replaced automatically.
     // A device connected to the project server starts empty; otherwise demo data is loaded.
     const server = App.sync && App.sync.configured();
-    const signedIn = App.sync && App.sync.signedIn();
-    if (!db || !db.version || (db.version < 3 && db.demo) || (server && db.demo && !signedIn)) { db = server ? App.seed.createEmpty() : App.seed.create(); persist(); }
+    if (!db || !db.version || (db.version < 3 && db.demo) || (server && db.demo)) { db = server ? App.seed.createEmpty() : App.seed.create(); persist(); }
     else if (db.version < 3) { db.version = 3; persist(); }
     db.settings.factors = db.settings.factors || {};
     return db;
