@@ -65,6 +65,8 @@
   App.go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
   App.isAdmin = () => { const u = store.me(); return !!u && u.role === 'admin'; };
   App.canReview = () => { const u = store.me(); return !!u && (u.role === 'admin' || u.role === 'researcher'); };
+  App.canEditSurvey = s => { const u = store.me(); return !!u && !!s && (App.canReview() || s.surveyorId === u.id); };
+  App.canDeleteSurvey = s => { const u = store.me(); return !!u && !!s && (App.isAdmin() || (s.surveyorId === u.id && s.status !== 'submitted')); };
   App.side = () => (App.canReview() ? 'admin' : 'field');
   App.homeHash = () => (App.side() === 'admin' ? '#/dashboard' : '#/home');
   App.roleLabel = r => t({ admin: 'Administrator', researcher: 'Researcher', surveyor: 'Surveyor' }[r] || r);
@@ -358,9 +360,12 @@
     document.getElementById('login-form').onsubmit = async e => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]'), er = document.getElementById('login-err');
-      er.hidden = true; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + esc(t('Signing in…'));
+      const email = document.getElementById('login-email').value.trim(), pw = document.getElementById('login-pw').value;
+      er.hidden = true;
+      if (!email || !pw) { er.textContent = t('Enter your email and password.'); er.hidden = false; return; }
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + esc(t('Signing in…'));
       try {
-        const me = await App.sync.signIn(document.getElementById('login-email').value.trim(), document.getElementById('login-pw').value);
+        const me = await App.sync.signIn(email, pw);
         if (store.db.demo) { store.reset(false); }
         const prev = store.db.session;
         store.db.session = { userId: me.id, at: new Date().toISOString() };
@@ -387,7 +392,7 @@
     if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { console.error(e); } }
     cleanup = null;
     App.ui.closeMenus();
-    if (!store.me()) return showLogin();
+    if (!store.me() || (App.sync.configured() && !App.sync.signedIn())) return showLogin();
     const { path, query, qs } = parse();
     const side = App.side();
     let match = null;

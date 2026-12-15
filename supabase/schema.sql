@@ -29,11 +29,16 @@ create table if not exists public.profiles (
   created_at  timestamptz not null default now()
 );
 
--- Role of the signed-in user (null when inactive or unknown). Security definer
--- so policies can call it without recursing into profiles' own policies.
-create or replace function public.my_role() returns text
+-- Role of the signed-in user (null when inactive or unknown). Kept in a
+-- non-exposed `private` schema with SECURITY DEFINER so RLS policies can call
+-- it without recursing into profiles' own policies or exposing an RPC endpoint.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.my_role() returns text
 language sql stable security definer set search_path = public as $$
-  select role from public.profiles where id = auth.uid() and active
+  select role from public.profiles where id = (select auth.uid()) and active
 $$;
 
 -- New accounts become surveyors; an administrator promotes them in the app.
@@ -81,6 +86,7 @@ create table if not exists public.surveys (
 );
 create index if not exists surveys_synced_idx on public.surveys (synced_at);
 create index if not exists surveys_farmer_idx on public.surveys (farmer_key);
+create index if not exists surveys_surveyor_idx on public.surveys (surveyor_id);
 
 -- One row of project settings (seasons, factors, institution).
 create table if not exists public.settings (
@@ -92,7 +98,7 @@ create table if not exists public.settings (
 
 -- Keep the newer copy; stamp the server time on every accepted change.
 create or replace function public.keep_newer() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   if tg_op = 'UPDATE' and new.updated_at < old.updated_at then
     return old;                       -- stale copy from a phone: ignore it
@@ -120,7 +126,7 @@ create or replace function public.next_display_id(p_prefix text, p_width integer
 returns text language plpgsql security definer set search_path = public as $$
 declare used integer; n integer;
 begin
-  if public.my_role() is null then raise exception 'not allowed'; end if;
+  if (select auth.uid()) is null or private.my_role() is null then raise exception 'not allowed'; end if;
   select coalesce(max((regexp_match(display_id, '(\d+)$'))[1]::integer), 0) into used
   from (select display_id from public.farmers where display_id like p_prefix || '%'
         union all select display_id from public.surveys where display_id like p_prefix || '%') x;
@@ -140,44 +146,54 @@ alter table public.id_counters enable row level security;   -- only through next
 -- Profiles: the team sees each other; you edit your own name/phone;
 -- administrators manage roles and activation.
 drop policy if exists profiles_read on public.profiles;
-create policy profiles_read on public.profiles for select to authenticated using (public.my_role() is not null or id = auth.uid());
+create policy profiles_read on public.profiles for select to authenticated
+  using ((select private.my_role()) is not null or id = (select auth.uid()));
 drop policy if exists profiles_update_self on public.profiles;
-create policy profiles_update_self on public.profiles for update to authenticated
-  using (id = auth.uid())
-  with check (id = auth.uid() and role = public.my_role() and active);
 drop policy if exists profiles_admin on public.profiles;
-create policy profiles_admin on public.profiles for update to authenticated using (public.my_role() = 'admin');
+drop policy if exists profiles_update on public.profiles;
+create policy profiles_update on public.profiles for update to authenticated
+  using ((select private.my_role()) = 'admin' or id = (select auth.uid()))
+  with check ((select private.my_role()) = 'admin' or (id = (select auth.uid()) and role = (select private.my_role()) and active));
 
 -- Farmers: any active team member registers and corrects farmers;
 -- only administrators delete.
 drop policy if exists farmers_read on public.farmers;
-create policy farmers_read on public.farmers for select to authenticated using (public.my_role() is not null);
+create policy farmers_read on public.farmers for select to authenticated
+  using ((select private.my_role()) is not null);
 drop policy if exists farmers_insert on public.farmers;
-create policy farmers_insert on public.farmers for insert to authenticated with check (public.my_role() is not null and not deleted);
+create policy farmers_insert on public.farmers for insert to authenticated
+  with check ((select private.my_role()) is not null and not deleted);
 drop policy if exists farmers_update on public.farmers;
 create policy farmers_update on public.farmers for update to authenticated
-  using (public.my_role() is not null)
-  with check (public.my_role() is not null and (not deleted or public.my_role() = 'admin'));
+  using ((select private.my_role()) is not null)
+  with check ((select private.my_role()) is not null and (not deleted or (select private.my_role()) = 'admin'));
 
 -- Surveys: surveyors create and edit their own and may delete their own drafts;
 -- researchers and administrators edit any (reviews, corrections);
 -- administrators delete anything.
 drop policy if exists surveys_read on public.surveys;
-create policy surveys_read on public.surveys for select to authenticated using (public.my_role() is not null);
+create policy surveys_read on public.surveys for select to authenticated
+  using ((select private.my_role()) is not null);
 drop policy if exists surveys_insert on public.surveys;
 create policy surveys_insert on public.surveys for insert to authenticated
-  with check (public.my_role() is not null and (surveyor_id = auth.uid()::text or public.my_role() in ('admin', 'researcher')));
+  with check ((select private.my_role()) is not null and (surveyor_id = (select auth.uid())::text or (select private.my_role()) in ('admin', 'researcher')));
 drop policy if exists surveys_update on public.surveys;
 create policy surveys_update on public.surveys for update to authenticated
-  using (surveyor_id = auth.uid()::text or public.my_role() in ('admin', 'researcher'))
-  with check (public.my_role() is not null and (not deleted or public.my_role() = 'admin' or (surveyor_id = auth.uid()::text and status = 'draft')));
+  using (surveyor_id = (select auth.uid())::text or (select private.my_role()) in ('admin', 'researcher'))
+  with check ((select private.my_role()) is not null and (not deleted or (select private.my_role()) = 'admin' or (surveyor_id = (select auth.uid())::text and status = 'draft')));
 
 -- Settings: everyone reads; researchers and administrators change.
 drop policy if exists settings_read on public.settings;
-create policy settings_read on public.settings for select to authenticated using (public.my_role() is not null);
+create policy settings_read on public.settings for select to authenticated
+  using ((select private.my_role()) is not null);
 drop policy if exists settings_write on public.settings;
-create policy settings_write on public.settings for all to authenticated
-  using (public.my_role() in ('admin', 'researcher')) with check (public.my_role() in ('admin', 'researcher'));
+drop policy if exists settings_insert on public.settings;
+create policy settings_insert on public.settings for insert to authenticated
+  with check ((select private.my_role()) in ('admin', 'researcher'));
+drop policy if exists settings_update on public.settings;
+create policy settings_update on public.settings for update to authenticated
+  using ((select private.my_role()) in ('admin', 'researcher'))
+  with check ((select private.my_role()) in ('admin', 'researcher'));
 
 -- ---------------------------------------------------------------- Table access for the Data API
 -- Explicit grants, because newer Supabase projects do not always expose new tables
@@ -190,20 +206,22 @@ grant select, insert, update on public.farmers, public.surveys, public.settings 
 revoke all on public.id_counters from authenticated;
 revoke execute on function public.next_display_id(text, integer) from public, anon;
 grant execute on function public.next_display_id(text, integer) to authenticated;
-grant execute on function public.my_role() to authenticated;
+revoke execute on function private.my_role() from public, anon;
+grant execute on function private.my_role() to authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------- Photos (Storage)
 insert into storage.buckets (id, name, public) values ('photos', 'photos', false) on conflict (id) do nothing;
 
 drop policy if exists photos_read on storage.objects;
 create policy photos_read on storage.objects for select to authenticated
-  using (bucket_id = 'photos' and public.my_role() is not null);
+  using (bucket_id = 'photos' and (select private.my_role()) is not null);
 drop policy if exists photos_insert on storage.objects;
 create policy photos_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'photos' and public.my_role() is not null);
+  with check (bucket_id = 'photos' and (select private.my_role()) is not null);
 drop policy if exists photos_update on storage.objects;
 create policy photos_update on storage.objects for update to authenticated
-  using (bucket_id = 'photos' and public.my_role() is not null);
+  using (bucket_id = 'photos' and (select private.my_role()) is not null);
 
 -- ---------------------------------------------------------------- First administrator
 -- 1. Authentication → Users → Add user (your email + password, tick "Auto Confirm User").

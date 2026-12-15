@@ -85,6 +85,7 @@
 
     let cta;
     if (s.status === 'submitted') cta = '<a class="btn btn-primary btn-lg" href="#/reports/' + s.id + '">' + App.icon('fileText') + esc(t('View emission report')) + '</a><a class="btn btn-lg" href="#/survey/' + s.id + '/review">' + esc(t('View answers')) + '</a>';
+    else if (!App.canEditSurvey(s)) cta = '<a class="btn btn-lg" href="#/survey/' + s.id + '/review">' + esc(t('View answers')) + '</a>';
     else if (!started) cta = '<a class="btn btn-primary btn-lg" href="#/survey/' + s.id + '/s/1">' + App.icon('play') + esc(t('Start survey')) + '</a>';
     else if (p.issues.length === 0 && !openCorrections(s).length) cta = '<a class="btn btn-primary btn-lg" href="#/survey/' + s.id + '/review">' + App.icon('fileCheck') + esc(t('Review and submit')) + '</a>';
     else {
@@ -96,7 +97,7 @@
     const menu = [];
     if (s.status === 'submitted' && App.canReview() && !s.reviewedAt) menu.push({ label: t('Mark as reviewed'), icon: 'checkCircle', action: 'mark-reviewed' });
     if (s.status === 'submitted' && App.canReview()) menu.push({ label: t('Request correction'), icon: 'rotate', action: 'request-correction' });
-    if (s.status !== 'submitted' || App.isAdmin()) menu.push({ label: t('Delete survey'), icon: 'trash', action: 'delete-survey', danger: true });
+    if (App.canDeleteSurvey(s)) menu.push({ label: t('Delete survey'), icon: 'trash', action: 'delete-survey', danger: true });
 
     const corr = openCorrections(s);
     el.innerHTML =
@@ -342,7 +343,7 @@
     const n = Math.max(1, Math.min(12, parseInt(params[1], 10) || 1));
     const sec = SECTIONS()[n - 1];
     const f = store.farmer(s.farmerId) || { name: '—' };
-    const ro = s.status === 'submitted';
+    const ro = s.status === 'submitted' || !App.canEditSurvey(s);
     s.answers = s.answers || {};
     s.visited = s.visited || {};
     if (!ro) { s.visited[n] = true; s.position = { section: n, q: query.get('q') || (s.position && s.position.section === n ? s.position.q : null) }; store.save(); }
@@ -375,7 +376,7 @@
             '<div class="survey-progress"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(t('Survey progress')) + '" id="prog"><span></span></div><span class="pct" id="prog-pct"></span></div>' +
             '<div class="sec-mobile mt-16"><button class="btn" style="width:100%;justify-content:space-between" id="sec-mobile-btn" aria-expanded="false" aria-controls="sec-mobile-list"><span>' + esc(t('All sections')) + '</span>' + App.icon('chevronDown', 'icon-sm') + '</button><div id="sec-mobile-list" hidden class="panel mt-8"></div></div>' +
           '</div>' +
-          (ro ? '<div class="notice success" style="margin:0 22px 8px">' + App.icon('lock', 'icon-sm') + '<span>' + esc(t('This survey was submitted on {d} and is read-only.', { d: App.ui.dateTime(s.submittedAt) })) + '</span></div>' : '') +
+          (ro ? '<div class="notice ' + (s.status === 'submitted' ? 'success' : 'info') + '" style="margin:0 22px 8px">' + App.icon('lock', 'icon-sm') + '<span>' + esc(s.status === 'submitted' ? t('This survey was submitted on {d} and is read-only.', { d: App.ui.dateTime(s.submittedAt) }) : t('This survey belongs to another surveyor and is read-only.')) + '</span></div>' : '') +
           (corr.length ? '<div class="notice warning" style="margin:0 22px 8px" id="corr-box">' + App.icon('alertTriangle', 'icon-sm') + '<div style="flex:1"><strong>' + esc(t('Correction requested')) + '</strong>' + corr.map(c => '<div>' + esc(c.note) + ' <span class="meta">— ' + esc((store.user(c.by) || {}).name || '') + ', ' + esc(App.ui.date(c.at)) + '</span></div>').join('') +
             '<button class="btn btn-sm mt-8" type="button" data-act="resolve">' + App.icon('check', 'icon-sm') + esc(t('Mark as corrected')) + '</button></div></div>' : '') +
           '<div id="err-summary-slot" style="padding:0 22px"></div>' +
@@ -760,7 +761,8 @@
     if (!s) return notFound(el);
     const f = store.farmer(s.farmerId) || { name: '—' };
     App.setHeader([{ label: t('Survey Records'), href: '#/records' }, { label: s.id, href: '#/survey/' + s.id }, { label: t('Review') }]);
-    const ro = s.status === 'submitted';
+    const submitted = s.status === 'submitted';
+    const ro = submitted || !App.canEditSurvey(s);
     const p = E.progress(s);
     const corr = openCorrections(s);
     const blocked = p.issues.length > 0 || corr.length > 0;
@@ -811,12 +813,14 @@
       return '<div class="code">' + esc(code) + '</div><div class="q-col muted">' + esc(label) + '</div><div class="ans-col" style="padding-right:18px">' + (raw ? ans : esc(ans)) + '</div>';
     }
 
-    const reviewer = ro && App.canReview();
-    const submitPanel = ro
+    const reviewer = submitted && App.canReview();
+    const submitPanel = submitted
       ? '<div class="notice success">' + App.icon('checkCircle', 'icon-sm') + '<span>' + esc(t('Submitted on {d}.', { d: App.ui.dateTime(s.submittedAt) })) + ' <a href="#/reports/' + s.id + '">' + esc(t('View the emission report')) + '</a>' +
           (s.reviewedAt ? ' ' + esc(t('Reviewed by {n}, {d}', { n: (store.user(s.reviewedBy) || {}).name || '—', d: App.ui.date(s.reviewedAt) })) + '.' : '') + '</span></div>' +
         (reviewer ? '<section class="panel" style="margin-top:16px"><div class="panel-body row wrap" style="padding:16px 20px;justify-content:space-between;gap:12px"><div><h2 class="section-title">' + esc(t('Reviewer decision')) + '</h2><p class="meta">' + esc(s.reviewedAt ? t('This survey has been reviewed. You can still send it back if something is wrong.') : t('Check the answers above, then accept the survey or send it back to the surveyor.')) + '</p></div>' +
           '<div class="row" style="gap:8px"><button class="btn" data-review="correction">' + App.icon('rotate', 'icon-sm') + esc(t('Request correction')) + '</button>' + (s.reviewedAt ? '' : '<button class="btn btn-primary" data-review="ok">' + App.icon('checkCircle', 'icon-sm') + esc(t('Mark as reviewed')) + '</button>') + '</div></div></section>' : '')
+      : ro
+      ? '<div class="notice info">' + App.icon('lock', 'icon-sm') + '<span>' + esc(t('This survey belongs to another surveyor and is read-only.')) + '</span></div>'
       : '<section class="panel" style="margin-top:16px"><div class="panel-body" style="padding:20px">' +
         '<h2 class="section-title" style="margin-bottom:10px">' + esc(t('Submit survey')) + '</h2>' +
         '<label class="checkbox-row"><input type="checkbox" id="declare"' + (blocked ? ' disabled' : '') + '><span>' + esc(t('I confirm these answers were given by the respondent named in A2 and recorded accurately.')) + '<br><span class="gu muted" lang="gu">હું પુષ્ટિ કરું છું કે આ જવાબો ઉત્તરદાતાએ આપ્યા છે અને સાચી રીતે નોંધ્યા છે.</span></span></label>' +

@@ -55,7 +55,7 @@
           if (sv.status === 'submitted') items.push({ label: t('View report'), icon: 'fileText', href: '#/reports/' + sv.id }, { label: t('View answers'), icon: 'eye', href: '#/survey/' + sv.id + '/review' });
           else items.push({ label: t('Continue survey'), icon: 'play', href: '#/survey/' + sv.id }, { label: t('Review answers'), icon: 'fileCheck', href: '#/survey/' + sv.id + '/review' });
           items.push({ label: t('View farmer'), icon: 'user', href: '#/farmers/' + sv.farmerId });
-          if (sv.status !== 'submitted' || App.isAdmin()) items.push('-', { label: t('Delete survey'), icon: 'trash', action: 'delete', id: sv.id, danger: true });
+          if (App.canDeleteSurvey(sv)) items.push('-', { label: t('Delete survey'), icon: 'trash', action: 'delete', id: sv.id, danger: true });
           return '<tr><td class="id-cell" data-label="' + esc(t('Survey ID')) + '"><a href="#/survey/' + sv.id + '">' + esc(sv.id) + '</a></td>' +
             '<td class="cell-title" data-label=""><span class="primary-cell">' + esc(App.ui.fname(r.f)) + '</span><div class="sub">' + esc(r.f.village) + '</div></td>' +
             '<td data-label="' + esc(t('Season')) + '">' + esc(store.seasonLabel(sv.season)) + '</td>' + (mine ? '' : '<td data-label="' + esc(t('Surveyor')) + '">' + esc(r.u.name) + '</td>') +

@@ -331,7 +331,9 @@
     // Shell & errors
     'Prototype sign-in without passwords. Connect your institution\'s authentication before deployment.': 'પાસવર્ડ વિનાનું નમૂનારૂપ સાઇન ઇન. ઉપયોગ પહેલાં સંસ્થાની પ્રમાણીકરણ વ્યવસ્થા જોડો.',
     'This page could not be displayed. Your saved data is not affected.': 'આ પાનું દર્શાવી શકાયું નહીં. તમારો સચવાયેલો ડેટા સુરક્ષિત છે.',
-    'This device is out of storage space. Export your data from Settings, then remove photos or old drafts.': 'આ ઉપકરણમાં જગ્યા ભરાઈ ગઈ છે. સેટિંગ્સમાંથી ડેટા નિકાસ કરો, પછી ફોટા કે જૂના ડ્રાફ્ટ દૂર કરો.'
+    'This device is out of storage space. Export your data from Settings, then remove photos or old drafts.': 'આ ઉપકરણમાં જગ્યા ભરાઈ ગઈ છે. સેટિંગ્સમાંથી ડેટા નિકાસ કરો, પછી ફોટા કે જૂના ડ્રાફ્ટ દૂર કરો.',
+    'Enter your email and password.': 'તમારું ઇમેઇલ અને પાસવર્ડ દાખલ કરો.',
+    'This survey belongs to another surveyor and is read-only.': 'આ સર્વે બીજા સર્વેયરનો છે અને માત્ર વાંચી શકાય તેવો છે.'
   };
 
   const i18n = {

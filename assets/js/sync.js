@@ -93,10 +93,15 @@
     try { r = await http('/auth/v1/token?grant_type=password', { method: 'POST', user: false, body: { email, password } }); }
     catch (e) { if (e.status === 400 || e.status === 401) throw new Error(t('Email or password is not correct.')); throw e; }
     setAuth(r);
-    const profiles = await fetchProfiles();
-    const me = profiles.find(p => p.id === auth.user.id);
-    if (!me || !me.active) { await signOut(); throw new Error(t('This account is not active yet. Ask the administrator to activate it.')); }
-    return me;
+    try {
+      const profiles = await fetchProfiles();
+      const me = profiles.find(p => p.id === auth.user.id);
+      if (!me || !me.active) { await signOut(); throw new Error(t('This account is not active yet. Ask the administrator to activate it.')); }
+      return me;
+    } catch (e) {
+      if (auth) await signOut();
+      throw e;
+    }
   }
   async function signOut() {
     try { if (auth && navigator.onLine !== false) await http('/auth/v1/logout', { method: 'POST' }); } catch (e) { /* best effort */ }
@@ -312,6 +317,11 @@
         s.initialized = true;
       }
       await fetchProfiles();
+      const me = db.users.find(u => u.id === auth.user.id);
+      if (!me || !me.active) {
+        await signOut();
+        throw Object.assign(new Error(t('This account is not active yet. Ask the administrator to activate it.')), { auth: true });
+      }
       await pushFarmers(report);
       await pushSurveys(report);
       await pushTombstones();
