@@ -127,4 +127,19 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
     and automatic upgrade for cached default institution name)
   - assets/js/pages/paper.js & reports.js (paper form & PDF report headers/footers)
   - README.md and sw.js (VERSION bumped to fcs-v12)
+
+[2026-12-15] Login Page Redesign - Agricultural background & Frosted-glass UI
+- Added high-resolution green farmland background image (assets/login-bg.jpg)
+  with 6px Gaussian blur and dark Forest Green (#14532D) transparent overlay.
+- Updated assets/css/app.css with frosted-glass login card
+  (backdrop-filter: blur(20px), subtle borders, soft shadows, rounded corners),
+  Forest Green (#14532D) / Emerald (#16A34A) / Light Green (#DCFCE7) / White
+  (#FFFFFF) palette, icon-prefixed inputs/selects, and green gradient CTA.
+- Updated assets/js/app.js & icons.js:
+  - Placed GTU ITR logo and Farm Carbon Survey subtitle at top of login card.
+  - Styled Field User and Admin Login as two selectable cards.
+  - Added User ID, Lock, Globe, and Eye/EyeOff icons with working password
+    visibility toggle (#toggle-pw) while preserving all existing login logic.
+- Updated assets/js/i18n.js (Gujarati password-toggle labels) and sw.js
+  (added assets/login-bg.jpg to SHELL and bumped VERSION to fcs-v13).
 ================================================================================

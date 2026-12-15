@@ -333,7 +333,10 @@
     'This page could not be displayed. Your saved data is not affected.': 'આ પાનું દર્શાવી શકાયું નહીં. તમારો સચવાયેલો ડેટા સુરક્ષિત છે.',
     'This device is out of storage space. Export your data from Settings, then remove photos or old drafts.': 'આ ઉપકરણમાં જગ્યા ભરાઈ ગઈ છે. સેટિંગ્સમાંથી ડેટા નિકાસ કરો, પછી ફોટા કે જૂના ડ્રાફ્ટ દૂર કરો.',
     'Enter your email and password.': 'તમારું ઇમેઇલ અને પાસવર્ડ દાખલ કરો.',
-    'This survey belongs to another surveyor and is read-only.': 'આ સર્વે બીજા સર્વેયરનો છે અને માત્ર વાંચી શકાય તેવો છે.'
+    'This survey belongs to another surveyor and is read-only.': 'આ સર્વે બીજા સર્વેયરનો છે અને માત્ર વાંચી શકાય તેવો છે.',
+    'Show password': 'પાસવર્ડ બતાવો',
+    'Hide password': 'પાસવર્ડ છુપાવો',
+    'Enter your password': 'તમારો પાસવર્ડ દાખલ કરો'
   };
 
   const i18n = {

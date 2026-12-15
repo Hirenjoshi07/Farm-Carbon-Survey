@@ -307,45 +307,43 @@
     const users = store.users().filter(u => u.active && (admin ? u.role !== 'surveyor' : u.role === 'surveyor'));
     const sideBtn = (key, icon, title, sub) => '<button type="button" class="side-opt" role="radio" data-side="' + key + '" aria-checked="' + (loginSide === key) + '"' + (loginSide === key ? '' : ' tabindex="-1"') + '>' +
       '<span class="side-ico">' + App.icon(icon) + '</span><span><span class="side-title">' + esc(t(title)) + '</span><span class="side-sub">' + esc(t(sub)) + '</span></span></button>';
-    return '<div class="login"><div class="login-card">' +
-      '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
-      '<div class="panel"><div class="panel-body" style="padding:24px">' +
-      '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:16px">' + esc(t('Choose where you are signing in to.')) + '</p>' +
+    return '<div class="login"><div class="login-card"><div class="login-glass">' +
+      '<div class="login-brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
+      '<h1 class="login-title">' + esc(t('Sign in')) + '</h1><p class="login-sub">' + esc(t('Choose where you are signing in to.')) + '</p>' +
       '<div class="side-switch" role="radiogroup" aria-label="' + esc(t('Sign in to')) + '">' +
         sideBtn('field', 'clipboardList', 'Field app', 'Surveyors collecting data') +
         sideBtn('admin', 'userCog', 'Admin panel', 'Review, reports, users, settings') +
       '</div>' +
       '<form id="login-form" class="stack"><div class="field"><label for="login-user">' + esc(admin ? t('Administrator or researcher') : t('Surveyor')) + '</label>' +
-      (users.length ? '<select class="select" id="login-user">' + users.map(u => '<option value="' + u.id + '">' + esc(u.name + (admin ? ' — ' + App.roleLabel(u.role) : '')) + '</option>').join('') + '</select>'
+      (users.length ? '<div class="select-icon-wrap"><span class="input-icon">' + App.icon('user', 'icon-sm') + '</span><select class="select" id="login-user">' + users.map(u => '<option value="' + u.id + '">' + esc(u.name + (admin ? ' — ' + App.roleLabel(u.role) : '')) + '</option>').join('') + '</select></div>'
         : '<p class="meta">' + esc(t('No active account of this type. An administrator can add one in User Management.')) + '</p>') + '</div>' +
-      '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div>' +
-      '<button class="btn btn-primary btn-lg" type="submit"' + (users.length ? '' : ' disabled') + '>' + esc(admin ? t('Open admin panel') : t('Open field app')) + '</button></form>' +
+      '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><div class="select-icon-wrap"><span class="input-icon">' + App.icon('globe', 'icon-sm') + '</span><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div></div>' +
+      '<button class="btn-login-grad" type="submit"' + (users.length ? '' : ' disabled') + '>' + esc(admin ? t('Open admin panel') : t('Open field app')) + App.icon('arrowRight', 'icon-sm') + '</button></form>' +
       '<div class="notice info mt-16">' + App.icon('info', 'icon-sm') + '<span>' + esc(t('Prototype sign-in without passwords. Connect your institution\'s authentication before deployment.')) + '</span></div>' +
-      '</div></div></div></div>';
+      '</div></div></div>';
   }
   function serverLoginHTML() {
     loginSide = loginSide || store.prefs.loginSide || 'field';
     const admin = loginSide === 'admin';
     const sideBtn = (key, icon, title, sub) => '<button type="button" class="side-opt" role="radio" data-side="' + key + '" aria-checked="' + (loginSide === key) + '"' + (loginSide === key ? '' : ' tabindex="-1"') + '>' +
       '<span class="side-ico">' + App.icon(icon) + '</span><span><span class="side-title">' + esc(t(title)) + '</span><span class="side-sub">' + esc(t(sub)) + '</span></span></button>';
-    return '<div class="login"><div class="login-card">' +
-      '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
-      '<div class="panel"><div class="panel-body" style="padding:24px">' +
-      '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:16px">' + esc(t('Choose Admin or Field User login.')) + '</p>' +
+    return '<div class="login"><div class="login-card"><div class="login-glass">' +
+      '<div class="login-brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
+      '<h1 class="login-title">' + esc(t('Sign in')) + '</h1><p class="login-sub">' + esc(t('Choose Admin or Field User login.')) + '</p>' +
       '<div class="side-switch" role="radiogroup" aria-label="' + esc(t('Sign in to')) + '">' +
         sideBtn('field', 'clipboardList', 'Field User', 'Surveyors adding farm data') +
         sideBtn('admin', 'userCog', 'Admin Login', 'Create users, review & settings') +
       '</div>' +
       '<form id="login-form" class="stack" novalidate>' +
-        '<div class="field"><label for="login-email">' + esc(admin ? t('Admin User ID or Email') : t('User ID or Email')) + '</label><input class="input" id="login-email" type="text" autocomplete="username" placeholder="' + esc(admin ? 'e.g. admin' : 'e.g. user1') + '" required></div>' +
-        '<div class="field"><label for="login-pw">' + esc(t('Password')) + '</label><input class="input" id="login-pw" type="password" autocomplete="current-password" required></div>' +
-        '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div>' +
+        '<div class="field"><label for="login-email">' + esc(admin ? t('Admin User ID or Email') : t('User ID or Email')) + '</label><div class="input-icon-wrap"><span class="input-icon">' + App.icon(admin ? 'userCog' : 'user', 'icon-sm') + '</span><input class="input" id="login-email" type="text" autocomplete="username" placeholder="' + esc(admin ? 'e.g. admin' : 'e.g. user1') + '" required></div></div>' +
+        '<div class="field"><label for="login-pw">' + esc(t('Password')) + '</label><div class="input-icon-wrap has-toggle"><span class="input-icon">' + App.icon('lock', 'icon-sm') + '</span><input class="input" id="login-pw" type="password" autocomplete="current-password" placeholder="' + esc(t('Enter your password')) + '" required><button class="pw-toggle" type="button" id="toggle-pw" aria-label="' + esc(t('Show password')) + '" aria-pressed="false">' + App.icon('eye', 'icon-sm') + '</button></div></div>' +
+        '<div class="field"><label for="login-lang">' + esc(t('Language')) + '</label><div class="select-icon-wrap"><span class="input-icon">' + App.icon('globe', 'icon-sm') + '</span><select class="select" id="login-lang"><option value="en">English</option><option value="gu"' + (App.i18n.lang === 'gu' ? ' selected' : '') + '>ગુજરાતી</option></select></div></div>' +
         '<span class="field-error" id="login-err" role="alert" hidden></span>' +
-        '<button class="btn btn-primary btn-lg" type="submit">' + esc(admin ? t('Sign in to Admin Panel') : t('Sign in to Field App')) + '</button></form>' +
-      '<p class="meta mt-16">' + esc(admin
+        '<button class="btn-login-grad" type="submit">' + esc(admin ? t('Sign in to Admin Panel') : t('Sign in to Field App')) + App.icon('arrowRight', 'icon-sm') + '</button></form>' +
+      '<p class="login-foot">' + esc(admin
         ? t('Administrators create field user accounts in User Management and review submitted surveys.')
         : t('Use the User ID and password created by your administrator. Works offline after first sign-in.')) + '</p>' +
-      '</div></div></div></div>';
+      '</div></div></div>';
   }
   function bindSideSwitch() {
     const opts = [...document.querySelectorAll('.side-opt')];
@@ -373,6 +371,17 @@
   function bindServerLogin() {
     const admin = loginSide === 'admin';
     const submitLabel = admin ? t('Sign in to Admin Panel') : t('Sign in to Field App');
+    const pwInput = document.getElementById('login-pw');
+    const togglePw = document.getElementById('toggle-pw');
+    if (togglePw && pwInput) {
+      togglePw.onclick = () => {
+        const show = pwInput.type === 'password';
+        pwInput.type = show ? 'text' : 'password';
+        togglePw.setAttribute('aria-pressed', String(show));
+        togglePw.setAttribute('aria-label', show ? t('Hide password') : t('Show password'));
+        togglePw.innerHTML = App.icon(show ? 'eyeOff' : 'eye', 'icon-sm');
+      };
+    }
     document.getElementById('login-form').onsubmit = async e => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]'), er = document.getElementById('login-err');
@@ -400,7 +409,7 @@
         full();
         if (prev && prev.userId !== me.id) App.ui.toast(t('Signed in as {n}.', { n: me.name }), 'info');
       } catch (x) {
-        er.textContent = x.message; er.hidden = false; btn.disabled = false; btn.textContent = submitLabel;
+        er.textContent = x.message; er.hidden = false; btn.disabled = false; btn.innerHTML = esc(submitLabel) + App.icon('arrowRight', 'icon-sm');
       }
     };
   }
