@@ -103,7 +103,7 @@
     const tabs = FIELD_NAV.map(n => '<a class="field-tab" href="' + n.href + '" data-nav="' + n.key + '"' + (n.key === activeKey ? ' aria-current="page"' : '') + '>' + App.icon(n.icon, 'icon-sm') + '<span>' + esc(t(n.label)) + '</span></a>').join('');
     return '<div class="shell field-shell" id="shell" data-side="field">' +
       '<header class="topbar field-top">' +
-        '<a class="brand field-brand" href="#/home" aria-label="' + esc(t('Field app home')) + '"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(t('Field app')) + '</span></span></a>' +
+        '<a class="brand field-brand" href="#/home" aria-label="' + esc(t('Field app home')) + '"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></a>' +
         '<nav class="field-tabs" aria-label="' + esc(t('Main navigation')) + '">' + tabs + '</nav>' +
         '<div class="topbar-actions"><span id="offline-slot"></span><span id="sync-slot"></span>' + seasonChipHTML() + userMenuHTML(me) + '</div>' +
       '</header>' +
@@ -123,7 +123,7 @@
 
     return '<div class="shell admin-shell" id="shell" data-side="admin" data-collapsed="' + collapsed + '" data-drawer="closed">' +
       '<aside class="sidebar" aria-label="' + esc(t('Main navigation')) + '">' +
-        '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(t('Admin panel')) + '</span></span></div>' +
+        '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
         '<nav class="nav">' + nav + '</nav>' +
         '<div class="sidebar-foot"><button class="btn btn-ghost btn-sm collapse-btn" id="collapse-btn" aria-label="' + esc(t('Collapse sidebar')) + '" title="' + esc(t('Collapse sidebar')) + '">' + App.icon('panelLeft') + '<span class="nav-text">' + esc(t('Collapse')) + '</span></button></div>' +
       '</aside>' +
@@ -294,7 +294,7 @@
       const last = i === crumbs.length - 1;
       return (i ? '<span class="sep" aria-hidden="true">/</span>' : '') + (last ? '<span class="current" aria-current="page">' + esc(c.label) + '</span>' : '<a href="' + c.href + '">' + esc(c.label) + '</a>');
     }).join('');
-    document.title = crumbs[crumbs.length - 1].label + ' · ' + t('Farm Carbon Survey');
+    document.title = crumbs[crumbs.length - 1].label + ' · GTU ITR — ' + t('Farm Carbon Survey');
   };
 
   /* ------------------------------------------------------------ Sign-in */
@@ -308,7 +308,7 @@
     const sideBtn = (key, icon, title, sub) => '<button type="button" class="side-opt" role="radio" data-side="' + key + '" aria-checked="' + (loginSide === key) + '"' + (loginSide === key ? '' : ' tabindex="-1"') + '>' +
       '<span class="side-ico">' + App.icon(icon) + '</span><span><span class="side-title">' + esc(t(title)) + '</span><span class="side-sub">' + esc(t(sub)) + '</span></span></button>';
     return '<div class="login"><div class="login-card">' +
-      '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(store.settings().institution || '') + '</span></span></div>' +
+      '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
       '<div class="panel"><div class="panel-body" style="padding:24px">' +
       '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:16px">' + esc(t('Choose where you are signing in to.')) + '</p>' +
       '<div class="side-switch" role="radiogroup" aria-label="' + esc(t('Sign in to')) + '">' +
@@ -329,7 +329,7 @@
     const sideBtn = (key, icon, title, sub) => '<button type="button" class="side-opt" role="radio" data-side="' + key + '" aria-checked="' + (loginSide === key) + '"' + (loginSide === key ? '' : ' tabindex="-1"') + '>' +
       '<span class="side-ico">' + App.icon(icon) + '</span><span><span class="side-title">' + esc(t(title)) + '</span><span class="side-sub">' + esc(t(sub)) + '</span></span></button>';
     return '<div class="login"><div class="login-card">' +
-      '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">' + esc(t('Farm Carbon Survey')) + '</span><span class="brand-sub">' + esc(store.settings().institution || '') + '</span></span></div>' +
+      '<div class="brand"><span class="brand-mark">' + App.icon('sprout') + '</span><span class="brand-text"><span class="brand-name">GTU ITR</span><span class="brand-sub">' + esc(t('Farm Carbon Survey')) + '</span></span></div>' +
       '<div class="panel"><div class="panel-body" style="padding:24px">' +
       '<h1 class="page-title" style="margin-bottom:4px">' + esc(t('Sign in')) + '</h1><p class="muted" style="margin-bottom:16px">' + esc(t('Choose Admin or Field User login.')) + '</p>' +
       '<div class="side-switch" role="radiogroup" aria-label="' + esc(t('Sign in to')) + '">' +
@@ -358,7 +358,7 @@
   function showLogin() {
     document.body.classList.remove('in-survey');
     document.getElementById('app').innerHTML = loginHTML();
-    document.title = t('Sign in') + ' · ' + t('Farm Carbon Survey');
+    document.title = t('Sign in') + ' · GTU ITR — ' + t('Farm Carbon Survey');
     document.getElementById('login-lang').onchange = e => { App.i18n.set(e.target.value); store.setPref('lang', e.target.value); showLogin(); };
     bindSideSwitch();
     if (App.sync.configured()) return bindServerLogin();

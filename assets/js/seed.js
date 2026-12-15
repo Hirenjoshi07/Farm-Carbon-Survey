@@ -230,7 +230,7 @@
     return {
       version: 3, demo: true,
       settings: { currentSeason: 'rabi-2026', seasons: SEASONS.map(s => ({ id: s.id, en: s.en, gu: s.gu, type: s.type })), target: 60, factors: {},
-        institution: 'Department of Agricultural Sciences', project: 'Mehsana farm carbon survey' },
+        institution: 'GTU ITR', project: 'Farm Carbon Survey' },
       talukas: talukas.map(t => ({ en: t.v, gu: t.gu, villages: VILLAGES[t.v].slice() })),
       users, session: null, farmers, surveys, activity
     };

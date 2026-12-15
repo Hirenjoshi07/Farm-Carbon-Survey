@@ -2,7 +2,7 @@
    been visited, which matters for surveys in villages with weak signal.
    App files: network-first when online (so updates show immediately), cache offline.
    Bump VERSION when deploying so old caches are removed. */
-const VERSION = 'fcs-v11';
+const VERSION = 'fcs-v12';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './assets/icon.svg', './assets/css/app.css',
   './assets/js/icons.js', './assets/js/config.js', './assets/js/i18n.js', './assets/js/ui.js', './assets/js/questionnaire.js', './assets/js/calc.js',

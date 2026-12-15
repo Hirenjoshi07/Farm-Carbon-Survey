@@ -13,6 +13,7 @@
     const server = App.sync && App.sync.configured();
     if (!db || !db.version || (db.version < 3 && db.demo) || (server && db.demo)) { db = server ? App.seed.createEmpty() : App.seed.create(); persist(); }
     else if (db.version < 3) { db.version = 3; persist(); }
+    if (db.settings && db.settings.institution === 'Department of Agricultural Sciences') { db.settings.institution = 'GTU ITR'; db.settings.project = 'Farm Carbon Survey'; persist(); }
     db.settings.factors = db.settings.factors || {};
     return db;
   }
@@ -54,7 +55,7 @@
       return JSON.stringify(Object.assign({}, db, { photos }), null, 2);
     },
     async importJSON(obj) {
-      if (!obj || !Array.isArray(obj.farmers) || !Array.isArray(obj.surveys) || !obj.settings) throw new Error('Not a Farm Carbon Survey export file.');
+      if (!obj || !Array.isArray(obj.farmers) || !Array.isArray(obj.surveys) || !obj.settings) throw new Error('Not a GTU ITR — Farm Carbon Survey export file.');
       const photos = obj.photos || {};
       delete obj.photos;
       try { await App.photos.clear(); await App.photos.putMany(photos); } catch (e) { /* no photo storage */ }
@@ -69,7 +70,7 @@
      * Nothing is deleted. Returns a summary for the coordinator.
      */
     async mergeJSON(obj) {
-      if (!obj || !Array.isArray(obj.farmers) || !Array.isArray(obj.surveys)) throw new Error('Not a Farm Carbon Survey export file.');
+      if (!obj || !Array.isArray(obj.farmers) || !Array.isArray(obj.surveys)) throw new Error('Not a GTU ITR — Farm Carbon Survey export file.');
       const r = { farmersAdded: 0, farmersMatched: 0, farmersRenumbered: [], surveysAdded: 0, surveysUpdated: 0, surveysUnchanged: 0, surveysRenumbered: [], duplicates: [], usersAdded: 0 };
       const incomingPhotos = obj.photos || {};
       const photosNeeded = new Set(), photosDropped = [];

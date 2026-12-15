@@ -1,6 +1,6 @@
 {
-  "name": "Farm Carbon Survey",
-  "short_name": "Carbon Survey",
+  "name": "GTU ITR — Farm Carbon Survey",
+  "short_name": "GTU ITR",
   "description": "Farm-level carbon survey and reporting for field teams and researchers.",
   "start_url": "./index.html#/dashboard",
   "scope": "./",

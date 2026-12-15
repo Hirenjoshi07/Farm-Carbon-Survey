@@ -117,4 +117,14 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
 - sw.js cache VERSION bumped to fcs-v11.
 - Checks: page audit (no sideways scroll, no small targets, no inputs
   under 16 px on any page) and 14 functional checks, no page errors.
+
+[2026-12-15] Branding Update - GTU ITR (main title) / Farm Carbon Survey (subtitle)
+- Updated app/website branding across every view and document:
+  - index.html (<title>GTU ITR · Farm Carbon Survey</title>)
+  - manifest.webmanifest ("GTU ITR — Farm Carbon Survey", short_name "GTU ITR")
+  - assets/js/app.js (login cards, field header, admin sidebar, document.title)
+  - assets/js/seed.js & store.js (institution "GTU ITR", project "Farm Carbon Survey",
+    and automatic upgrade for cached default institution name)
+  - assets/js/pages/paper.js & reports.js (paper form & PDF report headers/footers)
+  - README.md and sw.js (VERSION bumped to fcs-v12)
 ================================================================================

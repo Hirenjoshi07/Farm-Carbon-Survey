@@ -1,6 +1,6 @@
-# Mehsana Farm Carbon Survey
+# GTU ITR — Farm Carbon Survey
 
-A bilingual (English / Gujarati) platform for farm-level carbon surveys in Mehsana district: farmer registry, a guided 76-question survey in 12 sections, tree inventory, emission reports and analytics.
+A bilingual (English / Gujarati) platform by GTU ITR for farm-level carbon surveys in Mehsana district: farmer registry, a guided 76-question survey in 12 sections, tree inventory, emission reports and analytics.
 
 ## Run it
 

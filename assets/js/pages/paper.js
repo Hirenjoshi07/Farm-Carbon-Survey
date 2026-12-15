@@ -65,7 +65,7 @@
       '<div class="report-toolbar"><a class="btn" href="#/survey/new">' + App.icon('arrowLeft', 'icon-sm') + esc(t('Back')) + '</a>' +
       '<div class="row wrap"><span class="meta" style="align-self:center">' + esc(t('{n} questions · prints on A4', { n: App.Q.QUESTION_COUNT })) + '</span><button class="btn btn-primary" id="print">' + App.icon('printer', 'icon-sm') + esc(t('Print paper form')) + '</button></div></div>' +
       '<article class="report paper">' +
-        '<header class="report-head"><div><div class="report-org">' + esc(set.institution || '') + '</div><h1>Mehsana Farm Carbon Survey — field questionnaire</h1><p class="muted gu" lang="gu" style="margin-top:2px">મહેસાણા ખેત કાર્બન સર્વે — ક્ષેત્ર પ્રશ્નાવલી</p></div>' +
+        '<header class="report-head"><div><div class="report-org">' + esc(set.institution || 'GTU ITR') + '</div><h1>GTU ITR — Farm Carbon Survey</h1><p class="muted gu" lang="gu" style="margin-top:2px">GTU ITR — ખેત કાર્બન સર્વે (ક્ષેત્ર પ્રશ્નાવલી)</p></div>' +
           '<div class="report-id">' + esc(season.en) + '<br>Paper backup form<br>Survey ID in app: <span class="pp-line" style="min-width:110px"></span></div></header>' +
         '<p class="note">Use this form only when the app cannot be used. Enter the answers in the app within 24 hours and write the Survey ID above. Questions marked * are required. Answer questions marked “if applicable” only when they apply. If consent (A10) is No, stop after Section 1.<br>' +
           '<span class="gu" lang="gu">એપ વાપરી ન શકાય ત્યારે જ આ ફોર્મ વાપરો. 24 કલાકમાં જવાબો એપમાં દાખલ કરો અને ઉપર સર્વે ID લખો. * વાળા પ્રશ્નો ફરજિયાત છે. સંમતિ (A10) ના હોય તો વિભાગ 1 પછી બંધ કરો.</span></p>' +

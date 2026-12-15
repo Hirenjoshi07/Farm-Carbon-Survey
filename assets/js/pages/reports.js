@@ -198,10 +198,10 @@
       return '<div class="report-toolbar"><a class="btn" href="#/reports">' + App.icon('arrowLeft', 'icon-sm') + esc(t('All reports')) + '</a>' +
         '<div class="row wrap"><a class="btn" href="#/survey/' + s.id + '/review">' + App.icon('eye', 'icon-sm') + esc(t('Survey answers')) + '</a><button class="btn btn-primary" id="pdf">' + App.icon('download', 'icon-sm') + esc(t('Export PDF')) + '</button></div></div>' +
         '<article class="report" id="report">' +
-        '<header class="report-head"><div><div class="report-org">' + esc(set.institution || '') + '</div><h1>Farm Carbon Assessment Report</h1><p class="muted" style="margin-top:4px">' + esc(set.project || '') + ' · ' + esc(season.en) + '</p></div>' +
+        '<header class="report-head"><div><div class="report-org">' + esc(set.institution || 'GTU ITR') + '</div><h1>GTU ITR — Farm Carbon Assessment Report</h1><p class="muted" style="margin-top:4px">' + esc(set.project || 'Farm Carbon Survey') + ' · ' + esc(season.en) + '</p></div>' +
         '<div class="report-id">Report no. <strong>' + esc(s.id) + '</strong><br>Farmer ID <strong>' + esc(f.id) + '</strong><br>Visit date <strong>' + esc(App.ui.date(a.A3)) + '</strong><br>Generated <strong>' + esc(App.ui.date(new Date().toISOString())) + '</strong>' + (s.status !== 'submitted' ? '<br><strong style="color:var(--warning)">PROVISIONAL</strong>' : '') + '</div></header>' +
         inner +
-        '<footer class="report-foot"><span>Mehsana Farm Carbon Survey · ' + esc(s.id) + '</span><span>Indicative Tier 1 estimates · one season</span></footer></article>';
+        '<footer class="report-foot"><span>GTU ITR — Farm Carbon Survey · ' + esc(s.id) + '</span><span>Indicative Tier 1 estimates · one season</span></footer></article>';
     }
     function wire() {
       el.querySelector('#pdf').onclick = () => {
