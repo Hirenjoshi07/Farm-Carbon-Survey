@@ -1,8 +1,8 @@
 /* Service worker: lets the app open and run with no network once it has
    been visited, which matters for surveys in villages with weak signal.
-   App files: served from cache immediately, refreshed in the background.
+   App files: network-first when online (so updates show immediately), cache offline.
    Bump VERSION when deploying so old caches are removed. */
-const VERSION = 'fcs-v9';
+const VERSION = 'fcs-v10';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './assets/icon.svg', './assets/css/app.css',
   './assets/js/icons.js', './assets/js/config.js', './assets/js/i18n.js', './assets/js/ui.js', './assets/js/questionnaire.js', './assets/js/calc.js',
@@ -13,7 +13,7 @@ const SHELL = [
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -34,8 +34,17 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Stale-while-revalidate for app files and fonts.
-  e.respondWith(caches.open(VERSION).then(cache => cache.match(req, { ignoreSearch: sameOrigin }).then(hit => {
+  // Network-first for same-origin app files so updates appear immediately; cache fallback offline.
+  if (sameOrigin) {
+    e.respondWith(caches.open(VERSION).then(cache =>
+      fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; })
+        .catch(() => cache.match(req, { ignoreSearch: true }))
+    ));
+    return;
+  }
+
+  // Stale-while-revalidate for fonts.
+  e.respondWith(caches.open(VERSION).then(cache => cache.match(req).then(hit => {
     const net = fetch(req).then(res => { if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()); return res; }).catch(() => hit);
     return hit || net;
   })));
