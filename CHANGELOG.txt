@@ -176,4 +176,11 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
 - sw.js cache VERSION bumped to fcs-v14.
 - Checks: Impeccable finish review — verdict "ship" after two fix rounds; page audit at 390 px and
   1280 px (no sideways overflow, no small tap targets), 14 functional checks.
+
+[2026-12-15] Account Password Update & No-Scroll Login Layout
+- Updated Supabase Auth passwords for all 4 accounts (admin, user1, user2, user3).
+- Updated assets/css/app.css (.login, .login-glass, .side-switch, input/button heights,
+  and short-viewport media query) so the login card fits inside the viewport cleanly
+  without vertical scrollbars on desktop and laptop screens.
+- Bumped sw.js VERSION to fcs-v15.
 ================================================================================
