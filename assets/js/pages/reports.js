@@ -88,7 +88,7 @@
 
     if (!r.consent) {
       el.innerHTML += reportShell('<section><h2><span class="n">1</span>Consent not given</h2><p>The respondent did not consent to give information (A10). No farm data was collected and no emissions are calculated for this visit.</p>' +
-        '<div class="table-wrap"><table class="data"><tbody>' + mrow('Farmer', f.name, 'Farmer ID', f.id) + mrow('Visit date', App.ui.date(a.A3), 'Surveyor', u.name || '—') + '</tbody></table></div></section>');
+        '<div class="table-wrap"><table class="data kv"><tbody>' + mrow('Farmer', f.name, 'Farmer ID', f.id) + mrow('Visit date', App.ui.date(a.A3), 'Surveyor', u.name || '—') + '</tbody></table></div></section>');
       wire(); return;
     }
 
@@ -119,7 +119,7 @@
         '<div><div class="k">Per hectare cultivated</div><div class="v">' + (r.intensity === null ? '—' : d2(r.intensity)) + ' <small>t CO₂e/ha</small></div></div>' +
       '</div><p class="note">All figures are for the ' + esc(season.en) + ' season (' + r.days + ' days), unless stated.</p>' +
 
-      '<section><h2><span class="n">1</span>Farm and visit details</h2><div class="table-wrap"><table class="data"><tbody>' +
+      '<section><h2><span class="n">1</span>Farm and visit details</h2><div class="table-wrap"><table class="data kv"><tbody>' +
         mrow('Farmer', f.name + (f.nameGu ? ' (' + f.nameGu + ')' : ''), 'Farmer ID', f.id) +
         mrow('Village', a.A6 || f.village, 'Taluka / District', (a.A5 || f.taluka || '') + ' / ' + (f.district || 'Mehsana')) +
         mrow('Respondent', fmtEn('A8'), 'Respondent type', fmtEn('A9')) +
@@ -151,7 +151,7 @@
           (r.treeBaseline ? '<p class="note">First visit for these species: stock is recorded as the baseline and no sink is counted until the next visit.</p>' : '') +
           (r.treeRows.some(x => x.cutCount) ? '<p class="note">Trees cut since the last visit are counted as an emission in Section 3.</p>' : '') : '<p>No trees recorded.</p>') +
         '<h3 style="font-size:13px;margin:16px 0 8px">4.2 Soil organic carbon</h3>' +
-        (soil.applies ? '<div class="table-wrap"><table class="data"><tbody>' +
+        (soil.applies ? '<div class="table-wrap"><table class="data kv"><tbody>' +
           mrow('Tillage (K1)', fmtEn('K1'), 'Organic input (K2)', fmtEn('K2')) +
           mrow('Reference SOC (' + fmtEn('B5') + ')', soil.socRef + ' t C/ha', 'Factors', 'F_LU ' + soil.flu + ' · F_MG ' + soil.fmg + ' · F_I ' + soil.fi) +
           mrow('Years in practice (K3)', soil.years === null ? 'not recorded' : soil.years, 'Credit', soil.credited ? 'Yes (within ' + fx.SOC_D + ' years)' : 'No — practice older than ' + fx.SOC_D + ' years') +
@@ -220,8 +220,8 @@
     el.innerHTML =
       '<div class="page-head"><div><h1 class="page-title">' + esc(t('Analytics')) + '</h1><p class="page-sub">' + esc(t('Compare emissions and sinks across talukas, crops and seasons. Completed surveys only.')) + '</p></div></div>' +
       '<div class="panel" style="margin-bottom:16px"><div class="toolbar" style="border-bottom:0">' +
-        '<label class="label" for="an-season">' + esc(t('Season')) + '</label><select class="select" id="an-season">' + App.ui.options(store.seasons().map(s => ({ v: s.id, l: L(s) })).reverse(), an.season) + '</select>' +
-        '<label class="label" for="an-taluka">' + esc(t('Taluka')) + '</label><select class="select" id="an-taluka">' + App.ui.options(store.talukas().map(x => ({ v: x.en, l: L(x) })), an.taluka, t('All talukas')) + '</select>' +
+        '<div class="field-inline"><label class="label" for="an-season">' + esc(t('Season')) + '</label><select class="select" id="an-season">' + App.ui.options(store.seasons().map(s => ({ v: s.id, l: L(s) })).reverse(), an.season) + '</select></div>' +
+        '<div class="field-inline"><label class="label" for="an-taluka">' + esc(t('Taluka')) + '</label><select class="select" id="an-taluka">' + App.ui.options(store.talukas().map(x => ({ v: x.en, l: L(x) })), an.taluka, t('All talukas')) + '</select></div>' +
       '</div></div><div id="an-body"></div>';
     const $ = id => el.querySelector('#' + id);
 

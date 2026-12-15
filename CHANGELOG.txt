@@ -84,9 +84,37 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
   fallback for same-origin app files and cache: 'reload' during install, so
   deployed updates load immediately without stale cached login screens.
 
-[2026-12-15] Current Update - Added CHANGELOG.txt project update log
+[2026-12-15] Commit 9f6f54d - Added CHANGELOG.txt project update log
 - Created CHANGELOG.txt in the project root documenting all work done so far
   (commits, Supabase migrations, auth/route changes, and user setup).
 - Going forward, every code update will append an entry here, migrate
   Supabase if needed, and push to GitHub.
+
+[2026-12-15] Mobile-first professional UI pass (all pages)
+- Audited every page (sign-in, admin: dashboard, review queue, farmers,
+  farmer profile/form, survey records, survey overview/review, tree
+  inventory, reports, report, analytics, users, settings, paper form;
+  field: home, new survey, my surveys, profile, survey sections, farmers)
+  at 390 px phone width and 1280 px desktop width.
+- assets/css/app.css:
+  - Phones (<= 860 px): 44 px touch targets for buttons, menus, nav items,
+    tabs and text links; 16 px text in inputs and selects (stops iPhone
+    zoom); body text 15 px.
+  - No interface text below 12 px (nav labels, chart labels, badges,
+    report footer, bottom navigation).
+  - Tables on phones become compact two-column cards (title first,
+    label above value) instead of one line per field; a row whose only
+    action is the "..." menu shows it in the card's top-right corner.
+  - Settings > Emission factors on phones: one card per factor with a
+    full-width value box (values were cut to ~25 px before).
+  - Emission report on phones: farm/visit details and soil tables wrap
+    into one label/value pair per line.
+  - New .field-inline toolbar group (label + select).
+- assets/js/pages/admin.js: factor table classes (factor-table, fx-group,
+  fx-input) replace inline styles.
+- assets/js/pages/reports.js: key/value report tables marked "kv";
+  Analytics season/taluka filters grouped so labels stay with their menus.
+- sw.js cache VERSION bumped to fcs-v11.
+- Checks: page audit (no sideways scroll, no small targets, no inputs
+  under 16 px on any page) and 14 functional checks, no page errors.
 ================================================================================
