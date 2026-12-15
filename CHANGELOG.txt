@@ -90,7 +90,7 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
 - Going forward, every code update will append an entry here, migrate
   Supabase if needed, and push to GitHub.
 
-[2026-12-15] Mobile-first professional UI pass (all pages)
+[2026-12-15] Commit 2a0817e - Mobile-first professional UI pass (all pages)
 - Audited every page (sign-in, admin: dashboard, review queue, farmers,
   farmer profile/form, survey records, survey overview/review, tree
   inventory, reports, report, analytics, users, settings, paper form;
