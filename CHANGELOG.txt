@@ -143,7 +143,7 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
 - Updated assets/js/i18n.js (Gujarati password-toggle labels) and sw.js
   (added assets/login-bg.jpg to SHELL and bumped VERSION to fcs-v13).
 
-[2026-12-15] Whole-app UI redesign with the Impeccable design skill
+[2026-12-15] Commit ec0c837 - Whole-app UI redesign with the Impeccable design skill
 - Installed the Impeccable UI/UX skill (pbakaus/impeccable, v4.13.16) for this
   user (~/.claude/skills/impeccable, 5 helper agents); design hooks not installed.
 - Process: wrote PRODUCT.md (product truth from a short interview), ran the
