@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T16:45:00+05:30",
+  "title": "Design System: GTU ITR — Farm Carbon Survey",
+  "extensions": {
+    "source": { "file": "assets/css/app.css", "mtime": "2026-12-15T16:41:16+05:30" },
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Survey Green", "canonical": "#245C43", "tonalRamp": ["#0F2A1E", "#163B2A", "#1C4A35", "#245C43", "#3F7A5E", "#7FA990", "#CFE3D6", "#EAF1EC"] },
+      "primary-hover": { "role": "primary", "displayName": "Survey Green Hover", "canonical": "#1C4A35" },
+      "primary-press": { "role": "primary", "displayName": "Survey Green Press", "canonical": "#163B2A" },
+      "primary-soft": { "role": "primary", "displayName": "Green Wash", "canonical": "#EAF1EC" },
+      "primary-tint": { "role": "primary", "displayName": "Selected Tint", "canonical": "#F2F7F3" },
+      "secondary": { "role": "secondary", "displayName": "Sage", "canonical": "#6D9477", "tonalRamp": ["#1F2D23", "#34483A", "#4C6A55", "#6D9477", "#8DAE96", "#AFC7B5", "#D3E2D7", "#EEF4EF"] },
+      "ground": { "role": "neutral", "displayName": "Field Ground", "canonical": "#F7F8F6" },
+      "surface": { "role": "neutral", "displayName": "Surface White", "canonical": "#FFFFFF" },
+      "surface-2": { "role": "neutral", "displayName": "Surface Two", "canonical": "#FAFBFA" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#25312B", "tonalRamp": ["#25312B", "#3A4740", "#5F6962", "#747D76", "#8C978F", "#B3BBB5", "#E5E9E5", "#F7F8F6"] },
+      "ink-muted": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#5F6962" },
+      "line": { "role": "neutral", "displayName": "Line", "canonical": "#E5E9E5" },
+      "line-strong": { "role": "neutral", "displayName": "Line Strong", "canonical": "#D2D9D3" },
+      "line-input": { "role": "neutral", "displayName": "Control Outline", "canonical": "#8C978F" },
+      "hover": { "role": "neutral", "displayName": "Hover Wash", "canonical": "#F3F5F3" },
+      "success": { "role": "status", "displayName": "Success", "canonical": "#2E7D4F", "tonalRamp": ["#123321", "#1C4C31", "#23613D", "#2E7D4F", "#5C9C76", "#8FD1A8", "#CBE3D4", "#E8F3EC"] },
+      "success-bg": { "role": "status", "displayName": "Success Tint", "canonical": "#E8F3EC" },
+      "warning": { "role": "status", "displayName": "Warning", "canonical": "#8A5D0B", "tonalRamp": ["#3A2704", "#5A3C06", "#6E4A08", "#8A5D0B", "#B8862A", "#D9A441", "#EED9AA", "#FBF2DE"] },
+      "warning-bg": { "role": "status", "displayName": "Warning Tint", "canonical": "#FBF2DE" },
+      "error": { "role": "status", "displayName": "Error", "canonical": "#B23B34", "tonalRamp": ["#3F1512", "#6E241F", "#8E2E28", "#B23B34", "#CB6A64", "#E39D98", "#F0CCC8", "#FBECEA"] },
+      "error-bg": { "role": "status", "displayName": "Error Tint", "canonical": "#FBECEA" },
+      "info": { "role": "status", "displayName": "Info", "canonical": "#3B5E7A", "tonalRamp": ["#15222D", "#22374A", "#2C4A61", "#3B5E7A", "#66859D", "#97AEC0", "#D3E0EA", "#EBF1F5"] },
+      "info-bg": { "role": "status", "displayName": "Info Tint", "canonical": "#EBF1F5" },
+      "chart-track": { "role": "neutral", "displayName": "Chart Track", "canonical": "#EEF2EE" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page titles and survey section titles (Gujarati at the same 22px / 600)." },
+      "title": { "displayName": "Title", "purpose": "Modal titles and stat-row values." },
+      "question": { "displayName": "Question", "purpose": "Question labels in English and Gujarati, and survey input text." },
+      "section-title": { "displayName": "Section title", "purpose": "Panel and card headings." },
+      "body": { "displayName": "Body", "purpose": "Running text, table cells, buttons; 15px under 860px." },
+      "body-gu": { "displayName": "Body Gujarati", "purpose": "Gujarati-first stack with taller line height for lang=gu text." },
+      "small": { "displayName": "Small", "purpose": "Breadcrumbs, hints, progress row, sub-lines; 14px under 860px." },
+      "label": { "displayName": "Label", "purpose": "Question codes, status pills, nav group labels, axis labels. The 12px floor." },
+      "formula": { "displayName": "Formula", "purpose": "Emission formulas in the research report." }
+    },
+    "shadows": [
+      { "name": "shadow-card", "value": "0 1px 2px rgba(37, 49, 43, .06), 0 1px 3px rgba(37, 49, 43, .05)", "purpose": "Panels, stat rows, question cards." },
+      { "name": "shadow-bar", "value": "0 -1px 0 #E5E9E5, 0 -4px 12px rgba(37, 49, 43, .05)", "purpose": "Survey footer action bar." },
+      { "name": "shadow-pop", "value": "0 8px 24px rgba(25, 40, 32, .12), 0 1px 3px rgba(25, 40, 32, .08)", "purpose": "Menus, search results, modals, toasts, mobile drawer." },
+      { "name": "focus", "value": "0 0 0 3px rgba(36, 92, 67, .28)", "purpose": "Focus ring on every focusable element." }
+    ],
+    "motion": [
+      { "name": "input-border", "value": "border-color .12s", "purpose": "Input outline change on hover and focus." },
+      { "name": "progress-fill", "value": "width .25s ease", "purpose": "Progress bar fill." },
+      { "name": "toast-in", "value": "160ms ease-out, translateY(6px) to 0 with fade", "purpose": "Toast entrance." },
+      { "name": "drawer", "value": "transform .2s ease", "purpose": "Mobile navigation drawer slide." },
+      { "name": "question-flash", "value": "1.4s ease-out, #F2F7F3 to transparent", "purpose": "Highlight on a question reached by a jump link." },
+      { "name": "reduced-motion", "value": "all animations and transitions off", "purpose": "prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": [
+      { "name": "desktop-narrow", "value": "1180px" },
+      { "name": "survey-single-column", "value": "1024px" },
+      { "name": "phone", "value": "860px" },
+      { "name": "small-phone", "value": "600px" },
+      { "name": "compact", "value": "480px" }
+    ],
+    "layout": {
+      "topbarHeight": "56px",
+      "sidebarWidth": "236px",
+      "sidebarCollapsed": "64px",
+      "surveySectionList": "268px",
+      "contentMax": "1360px",
+      "fieldContentMax": "1180px",
+      "bottomNavHeight": "60px"
+    },
+    "pinnedExceptions": [
+      { "name": "sign-in", "commit": "69c6907", "scope": ".login, .login-glass, .btn-login-grad, .side-opt", "values": { "deepGreen": "#14532D", "brightGreen": "#16A34A", "text": "#365341", "glass": "rgba(255,255,255,0.86) + blur(20px)", "radius": "20px", "gradient": "linear-gradient(135deg, #14532D 0%, #16A34A 100%)" }, "note": "User's own design; scoped to the sign-in screen only, not system tokens." },
+      { "name": "brand", "commit": "7029b0f", "note": "GTU ITR as the main title, Farm Carbon Survey as the subtitle." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action per view: Next section, Start new survey, Submit.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Next section</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #8C978F; background: #FFFFFF; color: #25312B; font: 600 14px/1 Inter, 'Noto Sans Gujarati', system-ui, sans-serif; cursor: pointer; } .ds-btn-primary { background: #245C43; border-color: #245C43; color: #FFFFFF; } .ds-btn-primary:hover { background: #1C4A35; border-color: #1C4A35; } .ds-btn-primary:active { background: #163B2A; } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined pill for secondary actions: Register farmer, Continue, Start survey.",
+      "html": "<button class=\"ds-btn-secondary\">Register farmer</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #8C978F; background: #FFFFFF; color: #25312B; font: 600 14px/1 Inter, 'Noto Sans Gujarati', system-ui, sans-serif; cursor: pointer; } .ds-btn-secondary:hover { background: #F3F5F3; } .ds-btn-secondary:active { background: #ECEFEC; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis toolbar and row actions.",
+      "html": "<button class=\"ds-btn-ghost\">Table</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: #5F6962; font: 600 14px/1 Inter, system-ui, sans-serif; cursor: pointer; } .ds-btn-ghost:hover { background: #F3F5F3; color: #25312B; } .ds-btn-ghost:active { background: #ECEFEC; } .ds-btn-ghost:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); }"
+    },
+    {
+      "name": "Survey Input with Unit",
+      "kind": "input",
+      "refersTo": "input-survey",
+      "description": "48px numeric answer field with a bilingual unit add-on.",
+      "html": "<div class=\"ds-ig\"><input class=\"ds-input\" value=\"23.5\" inputmode=\"decimal\"><span class=\"ds-addon\">vigha · વીઘા</span></div>",
+      "css": ".ds-ig { display: flex; max-width: 380px; } .ds-input { flex: 1; min-width: 0; height: 48px; padding: 0 11px; border: 1px solid #8C978F; border-radius: 8px 0 0 8px; background: #FFFFFF; color: #25312B; font: 400 16px/1.4 Inter, 'Noto Sans Gujarati', system-ui, sans-serif; transition: border-color .12s; } .ds-input:hover { border-color: #66736A; } .ds-input:focus, .ds-input:focus-visible { outline: none; border-color: #245C43; box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); } .ds-input:active { border-color: #245C43; } .ds-addon { display: flex; align-items: center; padding: 0 12px; border: 1px solid #8C978F; border-left: 0; border-radius: 0 8px 8px 0; background: #FAFBFA; color: #5F6962; font: 400 13px Inter, 'Noto Sans Gujarati', sans-serif; white-space: nowrap; }"
+    },
+    {
+      "name": "Option Row",
+      "kind": "input",
+      "refersTo": "option-row",
+      "description": "Bilingual radio option, 48px minimum, green when checked.",
+      "html": "<label class=\"ds-opt\"><input type=\"radio\" name=\"soil\" checked><span class=\"ds-mark\"></span><span><span class=\"ds-en\">Goradu (sandy loam)</span><span class=\"ds-gu\" lang=\"gu\">ગોરાડુ</span></span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"soil\"><span class=\"ds-mark\"></span><span><span class=\"ds-en\">Retal (sandy)</span><span class=\"ds-gu\" lang=\"gu\">રેતાળ</span></span></label>",
+      "css": ".ds-opt { position: relative; display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 10px 14px; margin-bottom: 8px; border: 1px solid #8C978F; border-radius: 8px; background: #FFFFFF; color: #25312B; cursor: pointer; font: 500 14px/1.35 Inter, 'Noto Sans Gujarati', system-ui, sans-serif; } .ds-opt:hover { border-color: #AEB9B1; background: #FAFBFA; } .ds-opt:active { background: #F2F7F3; } .ds-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-mark { width: 20px; height: 20px; flex: none; border: 1.5px solid #66736A; border-radius: 50%; background: #FFFFFF; } .ds-opt input:checked ~ .ds-mark { border-color: #245C43; box-shadow: inset 0 0 0 4px #245C43; } .ds-opt:has(input:checked) { border-color: #245C43; background: #F2F7F3; } .ds-opt:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); } .ds-en, .ds-gu { display: block; } .ds-gu { font-family: 'Noto Sans Gujarati', Inter, sans-serif; line-height: 1.65; }"
+    },
+    {
+      "name": "Question Card",
+      "kind": "card",
+      "refersTo": "question-card",
+      "description": "One question per white card: code, English and Gujarati at equal weight, then the control.",
+      "html": "<div class=\"ds-q\"><span class=\"ds-code\">B1</span><span class=\"ds-label\">Total land owned <span class=\"ds-req\">*</span></span><span class=\"ds-label ds-gu\" lang=\"gu\">કુલ જમીન કેટલી છે?</span><input class=\"ds-qi\" value=\"23.5\"></div>",
+      "css": ".ds-q { background: #FFFFFF; border-radius: 12px; box-shadow: 0 1px 2px rgba(37, 49, 43, .06), 0 1px 3px rgba(37, 49, 43, .05); padding: 18px 20px; max-width: 520px; font-family: Inter, 'Noto Sans Gujarati', system-ui, sans-serif; color: #25312B; } .ds-code { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #5F6962; margin-bottom: 2px; } .ds-label { display: block; font-size: 16px; font-weight: 600; line-height: 1.45; } .ds-gu { font-family: 'Noto Sans Gujarati', Inter, sans-serif; margin-top: 2px; } .ds-req { color: #B23B34; } .ds-qi { display: block; width: 100%; margin-top: 12px; height: 48px; padding: 0 11px; border: 1px solid #8C978F; border-radius: 8px; font: 400 16px Inter, sans-serif; color: #25312B; background: #FFFFFF; } .ds-qi:hover { border-color: #66736A; } .ds-qi:focus-visible, .ds-qi:focus { outline: none; border-color: #245C43; box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); } .ds-qi:active { border-color: #245C43; }"
+    },
+    {
+      "name": "Section Progress",
+      "kind": "custom",
+      "refersTo": "progress-bar",
+      "description": "Section n of 12 with required count, percentage and a 6px green pill bar.",
+      "html": "<div class=\"ds-sp\"><div class=\"ds-sp-row\"><span><strong>Section 2 of 12</strong> · 3 of 3 required answered</span><span>88% complete</span></div><div class=\"ds-bar\"><span style=\"width:88%\"></span></div></div>",
+      "css": ".ds-sp { max-width: 520px; font: 400 13px/1.5 Inter, system-ui, sans-serif; color: #5F6962; } .ds-sp-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; } .ds-sp-row strong { color: #25312B; font-weight: 600; } .ds-bar { height: 6px; background: #EEF2EE; border-radius: 999px; overflow: hidden; } .ds-bar > span { display: block; height: 100%; background: #245C43; border-radius: 999px; transition: width .25s ease; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Small tinted pill with a dot for survey state.",
+      "html": "<span class=\"ds-st ds-ok\">Completed</span> <span class=\"ds-st ds-info\">In progress</span> <span class=\"ds-st ds-warn\">Needs correction</span> <span class=\"ds-st\">Not started</span>",
+      "css": ".ds-st { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 7px; border-radius: 999px; font: 500 12px Inter, system-ui, sans-serif; white-space: nowrap; background: #F0F2F0; color: #5F6962; } .ds-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ds-ok { background: #E8F3EC; color: #2E7D4F; } .ds-info { background: #EBF1F5; color: #3B5E7A; } .ds-warn { background: #FBF2DE; color: #8A5D0B; } .ds-st:hover, .ds-st:focus-visible, .ds-st:active { filter: none; }"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Admin drawer link: 40px pill, green-wash fill when current.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-ni\" href=\"#\" aria-current=\"page\">Dashboard</a><a class=\"ds-ni\" href=\"#\">Review queue <span class=\"ds-badge\">10</span></a><a class=\"ds-ni\" href=\"#\">Farmers</a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 2px; width: 220px; padding: 12px; background: #FFFFFF; font: 500 14px Inter, system-ui, sans-serif; } .ds-ni { display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; color: #5F6962; text-decoration: none; } .ds-ni:hover { background: #F3F5F3; color: #25312B; } .ds-ni:active { background: #ECEFEC; } .ds-ni:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(36, 92, 67, .28); } .ds-ni[aria-current='page'] { background: #EAF1EC; color: #245C43; font-weight: 600; } .ds-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #245C43; color: #FFFFFF; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }"
+    },
+    {
+      "name": "Stat Row Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Summary figures as labelled rows at body scale inside one card, not hero tiles.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-stat\"><span>Total farmers</span><strong>48</strong><small>10 talukas</small></div><div class=\"ds-stat\"><span>Surveys completed</span><strong>29</strong><small>Target 60 this season</small></div><div class=\"ds-stat\"><span>Surveys pending</span><strong>9</strong><small>7 in progress · 2 need correction</small></div><div class=\"ds-stat\"><span>Total area surveyed</span><strong>81.1 ha</strong><small>506.8 vigha cultivated</small></div></div>",
+      "css": ".ds-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 1px 2px rgba(37, 49, 43, .06), 0 1px 3px rgba(37, 49, 43, .05); padding: 4px 20px; max-width: 720px; font-family: Inter, system-ui, sans-serif; color: #25312B; } .ds-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid #E5E9E5; } .ds-stat:nth-child(-n+2) { border-top: 0; } .ds-stat span { font-size: 14px; } .ds-stat strong { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-stat small { grid-column: 1 / -1; font-size: 12px; color: #5F6962; } .ds-stat:hover, .ds-stat:focus-visible, .ds-stat:active { background: transparent; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Instrument",
+    "overview": "This is the study's own data-collection tool, built to the standard surveyors already know from ODK Collect and KoboToolbox Collect. It does not try to have a theme. A calm grey ground carries white cards with soft depth. Every question sits in its own card. Controls are large and clearly outlined, and one green marks every action, selection and bit of progress. The surveyor always knows three things: which section they are in, how much of it is done, and that their answers are saved.\n\nThe same system serves two sides. On phones, the field app is a single column with a fixed bottom action bar. On laptops, the admin panel has a light navigation drawer, tables, and research reports that print to A4. Both sides use the same tokens. The admin panel is denser but not a different style. The design rejects the generic SaaS admin template: no KPI hero tiles, no icon-tile cards, no gradients and no decorative cards. Summary figures read as labelled rows at body scale.\n\nThe sign-in screen is a deliberate, user-pinned exception (see Components → Sign-in). It does not set a pattern for any other surface.",
+    "keyCharacteristics": [
+      "Grey ground (#F7F8F6), white cards, 12px radius, soft two-layer shadow, no card borders.",
+      "One green (#245C43) for primary actions, selected options, active navigation and progress.",
+      "Pill-shaped buttons everywhere; 48px survey inputs and option rows.",
+      "English and Gujarati at equal size and weight, side by side or stacked.",
+      "Status shown as small tinted pills with a dot, never as colour blocks.",
+      "Offline and saved state stated in plain words, never as an alarm."
+    ],
+    "rules": [
+      { "name": "The One Green Rule", "body": "Actions, selections and progress use #245C43 and nothing else. Sage never stands in for an action, and no second accent hue is added.", "section": "colors" },
+      { "name": "The Outline Contrast Rule", "body": "Any control a surveyor must find in sunlight is outlined in #8C978F or darker, never in the #E5E9E5 divider line.", "section": "colors" },
+      { "name": "The Equal Script Rule", "body": "Gujarati is set at the same size and weight as the English it accompanies, in questions, options and section titles. It is never a smaller grey sub-line.", "section": "typography" },
+      { "name": "The 16px Input Rule", "body": "Every input a surveyor types into on a phone is at least 16px, so the browser never zooms on focus.", "section": "typography" },
+      { "name": "The No-Border Card Rule", "body": "Top-level cards have no border. A panel nested inside another panel drops the shadow and takes a 1px #E5E9E5 border instead.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do put each survey question in its own white card (12px radius, card shadow) on the #F7F8F6 ground.",
+      "Do use #245C43 for every primary action, selected option, active nav state and progress fill.",
+      "Do make survey inputs and option rows at least 48px tall with 16px text, and every phone touch target at least 44px.",
+      "Do set Gujarati at the same size and weight as the English beside it.",
+      "Do keep section position (\"Section n of 12\"), percentage and saved state visible on every survey screen.",
+      "Do outline controls in #8C978F or darker, and keep small text at #5F6962 or darker.",
+      "Do show status as small tinted pills with a dot, and offline as a plain warning-tinted chip.",
+      "Do show summary figures as labelled rows at body scale (17px values)."
+    ],
+    "donts": [
+      "Don't use gradients, glass or the sign-in greens (#14532D, #16A34A) anywhere except the sign-in screen.",
+      "Don't build KPI hero tiles, icon-tile cards or decorative cards. This is a field instrument, not a SaaS template.",
+      "Don't add a second accent colour or use Sage (#6D9477) for actions.",
+      "Don't shrink Gujarati into a smaller or lighter sub-line, or truncate it.",
+      "Don't put borders on top-level cards. Borders are for nested panels and dividers only.",
+      "Don't mix button shapes. Every button is a pill.",
+      "Don't set any app UI text below 12px.",
+      "Don't add uppercase tracked eyebrow labels above titles. Nav group labels are sentence case."
+    ]
+  }
+}

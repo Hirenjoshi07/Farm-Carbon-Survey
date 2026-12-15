@@ -92,7 +92,7 @@
 
     // Records, trees
     'Survey ID': 'સર્વે ID', 'Progress': 'પ્રગતિ', 'Last updated': 'છેલ્લો ફેરફાર', 'Updated': 'ફેરફાર', 'Status': 'સ્થિતિ', 'All seasons': 'બધી ઋતુ', 'All surveyors': 'બધા સર્વેયર',
-    'New survey': 'નવો સર્વે', 'Search by survey ID, farmer or village': 'સર્વે ID, ખેડૂત અથવા ગામથી શોધો', 'No surveys match': 'કોઈ સર્વે મળ્યો નથી', 'No surveys yet': 'હજુ કોઈ સર્વે નથી',
+    'New survey': 'નવો સર્વે', 'Search ID, farmer or village': 'ID, ખેડૂત અથવા ગામ શોધો', 'Survey overview': 'સર્વેની ઝાંખી', '{a}/{b} required': '{a}/{b} જરૂરી', 'Saved {t}': 'સાચવ્યું {t}', 'Search by survey ID, farmer or village': 'સર્વે ID, ખેડૂત અથવા ગામથી શોધો', 'No surveys match': 'કોઈ સર્વે મળ્યો નથી', 'No surveys yet': 'હજુ કોઈ સર્વે નથી',
     'All surveys, including drafts that can be continued.': 'બધા સર્વે, ચાલુ રાખી શકાય તેવા ડ્રાફ્ટ સહિત.',
     'Species': 'જાત', 'All species': 'બધી જાત', 'Trees': 'વૃક્ષો', 'Trees recorded': 'નોંધાયેલાં વૃક્ષો', 'Standing carbon stock': 'ઊભો કાર્બન જથ્થો', 'Annual sequestration': 'વાર્ષિક શોષણ',
     'Trees by species': 'જાત પ્રમાણે વૃક્ષો', 'Number of trees': 'વૃક્ષોની સંખ્યા', 'Girth (cm)': 'ઘેરાવો (સે.મી.)', 'Height (m)': 'ઊંચાઈ (મી.)', 'Age (yr)': 'ઉંમર (વર્ષ)', 'No trees recorded': 'કોઈ વૃક્ષ નોંધાયું નથી',

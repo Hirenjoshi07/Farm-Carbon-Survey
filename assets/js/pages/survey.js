@@ -369,11 +369,12 @@
       '<div class="survey-shell">' +
         '<aside class="section-nav panel" aria-label="' + esc(t('Survey sections')) + '"><div class="panel-head"><div><div class="label">' + esc(App.ui.fname(f)) + '</div><div class="meta">' + esc(s.id) + '</div></div></div><nav id="sec-nav">' + navHTML() + '</nav></aside>' +
         '<div class="panel survey-panel">' +
+          '<div class="survey-bar"><a class="btn btn-ghost btn-icon sb-back" href="#/survey/' + s.id + '" aria-label="' + esc(t('Survey overview')) + '">' + App.icon('arrowLeft') + '</a>' +
+            '<div class="sb-who"><strong>' + esc(App.ui.fname(f)) + '</strong><span>' + esc(s.id) + '</span></div><span class="save-state saved" id="save-state" role="status"></span></div>' +
           '<div class="survey-head">' +
-            '<div class="survey-kicker"><span>' + esc(t('Section {n} of {m}', { n, m: 12 })) + '</span><span aria-hidden="true">·</span><span>' + esc(App.ui.fname(f)) + '</span><span class="spacer"></span><span class="save-state saved" id="save-state" role="status"></span></div>' +
             '<h1 class="survey-title">' + esc(sec.en) + '<span class="gu" lang="gu">' + esc(sec.gu) + '</span></h1>' +
             (sec.intro ? '<p class="muted" style="margin-top:4px">' + esc(App.i18n.lang === 'gu' ? sec.intro.gu : sec.intro.en) + '</p>' : '') +
-            '<div class="survey-progress"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(t('Survey progress')) + '" id="prog"><span></span></div><span class="pct" id="prog-pct"></span></div>' +
+            '<div class="survey-progress"><div class="sp-row"><span class="sp-sec">' + esc(t('Section {n} of {m}', { n, m: 12 })) + '<span class="sp-count" id="sec-count"></span></span><span class="pct" id="prog-pct"></span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(t('Survey progress')) + '" id="prog"><span></span></div></div>' +
             '<div class="sec-mobile mt-16"><button class="btn" style="width:100%;justify-content:space-between" id="sec-mobile-btn" aria-expanded="false" aria-controls="sec-mobile-list"><span>' + esc(t('All sections')) + '</span>' + App.icon('chevronDown', 'icon-sm') + '</button><div id="sec-mobile-list" hidden class="panel mt-8"></div></div>' +
           '</div>' +
           (ro ? '<div class="notice ' + (s.status === 'submitted' ? 'success' : 'info') + '" style="margin:0 22px 8px">' + App.icon('lock', 'icon-sm') + '<span>' + esc(s.status === 'submitted' ? t('This survey was submitted on {d} and is read-only.', { d: App.ui.dateTime(s.submittedAt) }) : t('This survey belongs to another surveyor and is read-only.')) + '</span></div>' : '') +
@@ -410,6 +411,8 @@
       prog.setAttribute('aria-valuenow', p.pct);
       prog.querySelector('span').style.width = p.pct + '%';
       el.querySelector('#prog-pct').textContent = t('{p}% complete', { p: p.pct });
+      const sr = E.sectionIssues(s, sec);
+      el.querySelector('#sec-count').textContent = sr.reqTotal && E.sectionVisible(sec, s.answers) ? ' · ' + t('{a}/{b} required', { a: sr.reqDone, b: sr.reqTotal }) : '';
       el.querySelector('#sec-nav').innerHTML = navHTML();
       const ml = el.querySelector('#sec-mobile-list'); if (!ml.hidden) ml.innerHTML = navHTML();
       if (uiState.showErrors[n]) renderSummary();
@@ -421,7 +424,7 @@
       if (ro) { box.className = 'save-state'; box.innerHTML = App.icon('lock') + esc(t('Read-only')); return; }
       if (kind === 'saving') { box.className = 'save-state'; box.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span>' + esc(t('Saving…')); }
       else if (kind === 'error') { box.className = 'save-state error'; box.innerHTML = App.icon('alertCircle') + esc(t('Not saved — storage full')); }
-      else { box.className = 'save-state saved'; box.innerHTML = App.icon('cloudCheck') + esc(t('Saved on this device · {t}', { t: App.ui.time(lastSaved) })); }
+      else { box.className = 'save-state saved'; box.innerHTML = App.icon('cloudCheck') + '<span class="ss-full">' + esc(t('Saved on this device · {t}', { t: App.ui.time(lastSaved) })) + '</span><span class="ss-short">' + esc(t('Saved {t}', { t: App.ui.time(lastSaved) })) + '</span>'; }
     }
     function flush() {
       clearTimeout(saveTimer);

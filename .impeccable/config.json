@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-15T10:59:20.344Z",
+        "reason": "Brand font pinned in PRODUCT.md"
+      }
+    ]
+  }
+}

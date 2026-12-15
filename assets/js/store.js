@@ -361,7 +361,11 @@
   }
 
   function optLabel(list, v) { const o = (list || []).find(x => x.v === v); return o ? L(o) : v; }
-  function numText(v, unit) { return App.ui.num(v, String(v).includes('.') ? Math.min(2, String(v).split('.')[1].length) : 0) + (unit ? ' ' + L(Q().UNITS[unit]) : ''); }
+  function numText(v, unit) {
+    let u = unit ? L(Q().UNITS[unit]) : '';
+    if (+v === 1) u = u.replace(/^bags\b/, 'bag');
+    return App.ui.num(v, String(v).includes('.') ? Math.min(2, String(v).split('.')[1].length) : 0) + (u ? ' ' + u : '');
+  }
   /** Human-readable answer. `survey` gives context for auto questions. */
   function format(q, v, answers, survey) {
     if (q.type === 'auto') return survey ? survey.farmerId : '';

@@ -32,7 +32,7 @@
       '<ul class="work-list">' + corr.map(s => {
         const f = store.farmer(s.farmerId) || { name: '—' };
         const open = (s.corrections || []).filter(c => !c.resolved);
-        return '<li><div class="wl-main"><div class="wl-title">' + esc(App.ui.fname(f)) + ' <span class="meta">· ' + esc(s.id) + '</span></div>' +
+        return '<li><div class="wl-main"><div class="wl-title">' + esc(App.ui.fname(f)) + ' <span class="meta id-nb wl-id">' + esc(s.id) + '</span></div>' +
           open.map(c => '<div class="wl-note"><strong>' + esc(t('Section {n}', { n: c.section })) + ':</strong> ' + esc(c.note) + ' <span class="meta">— ' + esc((store.user(c.by) || {}).name || '') + ', ' + esc(App.ui.relative(c.at)) + '</span></div>').join('') +
           (open.length ? '' : '<div class="wl-note meta">' + esc(t('All corrections done. Submit the survey again.')) + '</div>') + '</div>' +
           '<a class="btn btn-primary btn-sm" href="#/survey/' + s.id + (open.length ? '/s/' + open[0].section : '/review') + '">' + esc(open.length ? t('Fix now') : t('Submit again')) + '</a></li>';

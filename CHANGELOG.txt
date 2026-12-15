@@ -142,4 +142,38 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
     visibility toggle (#toggle-pw) while preserving all existing login logic.
 - Updated assets/js/i18n.js (Gujarati password-toggle labels) and sw.js
   (added assets/login-bg.jpg to SHELL and bumped VERSION to fcs-v13).
+
+[2026-12-15] Whole-app UI redesign with the Impeccable design skill
+- Installed the Impeccable UI/UX skill (pbakaus/impeccable, v4.13.16) for this
+  user (~/.claude/skills/impeccable, 5 helper agents); design hooks not installed.
+- Process: wrote PRODUCT.md (product truth from a short interview), ran the
+  skill's direction round; the user chose "The usual" (the familiar, clean
+  standard) with ODK / KoboToolbox Collect as the quality bar. Palette and
+  fonts (Inter + Noto Sans Gujarati) kept as binding. Direction contract in
+  .impeccable/surfaces/index-html.md.
+- assets/css/app.css: redesign layer — white cards with soft depth (no
+  borders), pill buttons everywhere, 3:1 control outlines, 48 px survey
+  inputs and option rows, light admin navigation drawer with a tinted active
+  pill, Material-style active indicator in the phone bottom bar.
+- Survey screens (priority): one card per question; Gujarati at the same size
+  and weight as English; new 56 px phone survey bar (back to overview,
+  farmer name, "Saved hh:mm") replacing the app bar in survey mode;
+  "Section n of 12 · a/b required" + overall % above a 6 px progress bar;
+  full-width Next on phones (Save draft hidden there — answers autosave).
+- Summary figures (dashboard, review queue, analytics, field home): plain
+  labelled rows instead of big-number tiles.
+- Contrast: small muted text #747D76 -> #5F6962 (meets 4.5:1).
+- Fixed on phones: survey answers page (answers were squeezed into the code
+  column), survey overview sections table overflow, admin top-bar title
+  truncation (season chip hides under 480 px), IDs breaking mid-ID; desktop
+  repeat tables on the answers page scroll instead of crushing.
+- assets/js/pages/survey.js, field.js, records.js, store.js, i18n.js: survey
+  bar markup, section count, "1 bag" singular, shorter search placeholder,
+  new Gujarati strings.
+- Added PRODUCT.md and DESIGN.md (+ .impeccable/design.json) describing the
+  product and the design system as built. Sign-in page and GTU ITR brand
+  (user's own commits) unchanged.
+- sw.js cache VERSION bumped to fcs-v14.
+- Checks: Impeccable finish review — verdict "ship" after two fix rounds; page audit at 390 px and
+  1280 px (no sideways overflow, no small tap targets), 14 functional checks.
 ================================================================================
