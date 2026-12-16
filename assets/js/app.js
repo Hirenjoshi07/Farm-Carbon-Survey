@@ -469,6 +469,30 @@
   window.addEventListener('hashchange', render);
   window.addEventListener('beforeunload', () => { if (typeof cleanup === 'function') cleanup(); });
 
+  /* Phones: when the on-screen keyboard opens, fixed bottom bars (survey Next bar, bottom tabs)
+     ride up over the field being typed in. Hide them while a text field has focus or the
+     visual viewport shrinks for the keyboard; show them again when typing ends. */
+  (function keyboardWatch() {
+    const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+    const typing = el => !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable ||
+      (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/i.test(el.type)));
+    const vv = window.visualViewport;
+    let timer = null;
+    const update = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const shrunk = !!vv && window.innerHeight - vv.height > 140;
+        const touch = coarse.matches || (navigator.maxTouchPoints || 0) > 0;
+        const open = touch && (typing(document.activeElement) || shrunk);
+        document.body.classList.toggle('kb-open', open);
+      }, 60);
+    };
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', update);
+    if (vv) vv.addEventListener('resize', update);
+    window.addEventListener('hashchange', update);
+  })();
+
   // Boot
   store.load();
   App.i18n.set(store.prefs.lang || 'en');

@@ -2,15 +2,31 @@
    been visited, which matters for surveys in villages with weak signal.
    App files: network-first when online (so updates show immediately), cache offline.
    Bump VERSION when deploying so old caches are removed. */
-const VERSION = 'fcs-v15';
+const VERSION = 'fcs-v16';
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './assets/icon.svg', './assets/login-bg.jpg', './assets/css/app.css',
+  './', './index.html', './manifest.webmanifest', './assets/icon.svg', './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/login-bg.jpg', './assets/css/app.css',
   './assets/js/icons.js', './assets/js/config.js', './assets/js/i18n.js', './assets/js/ui.js', './assets/js/questionnaire.js', './assets/js/calc.js',
   './assets/js/seed.js', './assets/js/store.js', './assets/js/photos.js', './assets/js/sync.js', './assets/js/quality.js', './assets/js/pages/paper.js', './assets/js/charts.js',
   './assets/js/pages/dashboard.js', './assets/js/pages/farmers.js', './assets/js/pages/survey.js', './assets/js/pages/records.js',
   './assets/js/pages/reports.js', './assets/js/pages/admin.js', './assets/js/pages/review.js', './assets/js/pages/field.js', './assets/js/app.js'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const NET_TIMEOUT = 3500;   // ms to wait for the network before using the saved copy
+
+function networkFirst(req, cacheKey) {
+  return caches.open(VERSION).then(cache => {
+    const key = cacheKey || req;
+    const saved = () => cache.match(key, { ignoreSearch: true });
+    return new Promise(resolve => {
+      let done = false;
+      const finish = res => { if (!done && res) { done = true; clearTimeout(timer); resolve(res); } };
+      const timer = setTimeout(() => saved().then(finish), NET_TIMEOUT);
+      fetch(req)
+        .then(res => { if (res && res.ok) cache.put(key, res.clone()); finish(res); })
+        .catch(() => saved().then(hit => finish(hit || Response.error())));
+    });
+  });
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -27,19 +43,11 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !FONT_HOSTS.includes(url.hostname)) return;
 
-  // Page loads (any hash route) get the cached app shell.
-  if (req.mode === 'navigate' && sameOrigin) {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-      .catch(() => caches.match('./index.html')));
-    return;
-  }
-
-  // Network-first for same-origin app files so updates appear immediately; cache fallback offline.
+  // Page loads (any hash route) and same-origin app files: network first so a deployed update
+  // shows at once, but never hang on weak village signal: after NET_TIMEOUT the saved copy is used
+  // and the network answer still refreshes the cache for next time. Only good responses are saved.
   if (sameOrigin) {
-    e.respondWith(caches.open(VERSION).then(cache =>
-      fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; })
-        .catch(() => cache.match(req, { ignoreSearch: true }))
-    ));
+    e.respondWith(networkFirst(req, req.mode === 'navigate' ? './index.html' : null));
     return;
   }
 

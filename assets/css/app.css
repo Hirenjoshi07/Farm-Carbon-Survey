@@ -1009,6 +1009,11 @@ body { caret-color: var(--primary); }
   body.in-survey:has(.survey-bar) .topbar, body.in-survey:has(.survey-bar) .field-sub { display: none; }
   .survey-bar { position: sticky; top: 0; z-index: 15; margin: -16px -14px 12px; padding: 0 10px 0 4px; background: var(--surface); border-bottom: 1px solid var(--border); }
   .survey-foot .mid { display: none; }
+  /* Keyboard open: fixed bottom bars step aside so they never cover the field being typed in */
+  body.kb-open .survey-foot, body.kb-open .bottom-nav { display: none; }
+  body.kb-open .content { padding-bottom: 24px; }
+  body.kb-open .survey-panel { margin-bottom: 16px; }
+  body.kb-open .toast-region { bottom: 12px; }
   .survey-bar .save-state { flex: none; }
   .save-state .ss-full { display: none; }
   .save-state .ss-short { display: inline; }

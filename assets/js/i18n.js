@@ -328,6 +328,23 @@
     'Download my work as a file': 'મારું કામ ફાઇલ તરીકે ડાઉનલોડ કરો', 'File downloaded. Send it to your administrator.': 'ફાઇલ ડાઉનલોડ થઈ. તેને એડમિનિસ્ટ્રેટરને મોકલો.',
     'The file could not be created: {m}': 'ફાઇલ બનાવી શકાઈ નહીં: {m}',
 
+    // Sign-in with User ID, user accounts (added 2026-12-16)
+    'Admin User ID or Email': 'એડમિન યુઝર ID અથવા ઇમેઇલ', 'User ID or Email': 'યુઝર ID અથવા ઇમેઇલ',
+    'Administrators create field user accounts in User Management and review submitted surveys.': 'એડમિનિસ્ટ્રેટર વપરાશકર્તા વ્યવસ્થાપનમાં ફિલ્ડ યુઝરનાં ખાતાં બનાવે છે અને સબમિટ થયેલા સર્વેની સમીક્ષા કરે છે.',
+    'Another user has this User ID or email.': 'આ યુઝર ID અથવા ઇમેઇલ બીજા વપરાશકર્તાનું છે.',
+    'At least 6 characters': 'ઓછામાં ઓછા 6 અક્ષર',
+    'Choose Admin or Field User login.': 'એડમિન અથવા ફિલ્ડ યુઝર લૉગિન પસંદ કરો.',
+    'Enter a valid User ID (letters, numbers, ., _, -) or email address.': 'માન્ય યુઝર ID (અક્ષરો, આંકડા, ., _, -) અથવા ઇમેઇલ સરનામું લખો.',
+    'Enter your User ID / email and password.': 'તમારું યુઝર ID / ઇમેઇલ અને પાસવર્ડ લખો.',
+    'Leave blank to keep current password': 'હાલનો પાસવર્ડ રાખવા ખાલી છોડો',
+    'New password (optional)': 'નવો પાસવર્ડ (વૈકલ્પિક)',
+    'Password must be at least 6 characters.': 'પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરનો હોવો જોઈએ.',
+    'Sign in to Admin Panel': 'એડમિન પેનલમાં સાઇન ઇન કરો', 'Sign in to Field App': 'ફિલ્ડ એપમાં સાઇન ઇન કરો',
+    'This account is a Field User. Switch to Field User login.': 'આ ફિલ્ડ યુઝરનું ખાતું છે. ફિલ્ડ યુઝર લૉગિન પસંદ કરો.',
+    'This is an Admin / Researcher account. Switch to Admin Login.': 'આ એડમિન / સંશોધકનું ખાતું છે. એડમિન લૉગિન પસંદ કરો.',
+    'Use the User ID and password created by your administrator. Works offline after first sign-in.': 'એડમિનિસ્ટ્રેટરે બનાવેલ યુઝર ID અને પાસવર્ડ વાપરો. પ્રથમ સાઇન ઇન પછી ઑફલાઇન પણ ચાલે છે.',
+    'User ID / email or password is not correct.': 'યુઝર ID / ઇમેઇલ અથવા પાસવર્ડ ખોટો છે.',
+
     // Shell & errors
     'Prototype sign-in without passwords. Connect your institution\'s authentication before deployment.': 'પાસવર્ડ વિનાનું નમૂનારૂપ સાઇન ઇન. ઉપયોગ પહેલાં સંસ્થાની પ્રમાણીકરણ વ્યવસ્થા જોડો.',
     'This page could not be displayed. Your saved data is not affected.': 'આ પાનું દર્શાવી શકાયું નહીં. તમારો સચવાયેલો ડેટા સુરક્ષિત છે.',

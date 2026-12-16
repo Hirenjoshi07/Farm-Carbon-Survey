@@ -6,13 +6,21 @@ A bilingual (English / Gujarati) platform by GTU ITR for farm-level carbon surve
 
 Open `index.html` in Chrome or Edge. No build step or server is needed.
 
-### Hosting for field teams (offline use)
+### Deploy (GitHub Pages)
 
-Copy the whole folder to any static web host that serves over HTTPS (for example the institution's web server, GitHub Pages or Netlify). When served over http(s), `sw.js` caches the app after the first visit, so it opens and works with no network. On Android, Chrome offers **Add to Home screen** / **Install app**. When you deploy a new version, change `VERSION` in `sw.js` so phones pick it up.
+The app is static files with no build step, and `assets/js/config.js` already points at the project's Supabase server, so a deployed copy opens the real sign-in.
 
-Opening `index.html` straight from disk also works, but without the offline cache.
+1. On GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, branch `main`, folder `/ (root)`, **Save**.
+2. After a minute the app is live at `https://hirenjoshi07.github.io/Farm-Carbon-Survey/`. Open it once on each phone while online, then use Chrome's **Add to Home screen / Install app**; after that it opens and works with no signal.
+3. Every later push to `main` redeploys. Bump `VERSION` in `sw.js` with each release so phones drop the old cache (they also check the network first, falling back to the saved copy after 3.5 s on weak signal).
 
-On first run the app loads demonstration data (48 Mehsana farmers, 128 visits over four seasons) and shows a sign-in screen. Remove the demo data in **Settings → Data management** before fieldwork starts.
+Before the first field day:
+
+- Run `supabase/fix-2026-12-16-admin-guard.sql` once in Supabase → SQL Editor (security fix for the admin-only functions; `schema.sql` already includes it).
+- Supabase → Authentication → Sign In / Providers: turn off **Allow new users to sign up**. Accounts are created by the administrator in **User Management**.
+- Confirm the emission factors marked **Assumption** in Settings.
+
+Any other static HTTPS host (the institution's web server, Netlify) works the same way: copy the folder, keep the paths. Opening `index.html` straight from disk also works, but without the offline cache. Without a server configured, the app runs in demonstration mode with sample data.
 
 ## Project layout
 

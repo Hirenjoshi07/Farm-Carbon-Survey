@@ -183,4 +183,31 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
   and short-viewport media query) so the login card fits inside the viewport cleanly
   without vertical scrollbars on desktop and laptop screens.
 - Bumped sw.js VERSION to fcs-v15.
+
+[2026-12-16] Keyboard fix, bug sweep and deployment readiness
+- Phones: the survey Next bar and the bottom tabs no longer ride up over the
+  field being typed in when the keyboard opens; they hide while a text field
+  is focused (or the screen shrinks for the keyboard) and return after
+  (assets/js/app.js keyboard watcher, body.kb-open rules in app.css).
+- Security (Supabase): admin_create_user and admin_reset_password treated a
+  missing role (NULL, e.g. an inactive or self-registered account) as "not
+  refused"; the check now uses coalesce(..., '') so only active admins pass.
+  Fixed in supabase/schema.sql and as a one-off
+  supabase/fix-2026-12-16-admin-guard.sql (must be run in the SQL Editor).
+- Gujarati: added the 17 sign-in / user-management strings that were English
+  only (Gujarati coverage 728/728).
+- Offline: sw.js gives the network 3.5 s before using the saved copy (no more
+  hanging on weak signal), refreshes the cache in the background, and never
+  saves an error page as the app; VERSION fcs-v16.
+- Install: PNG icons 180/192/512 (assets/icon-*.png) for Android install and
+  iPhone home screen; manifest start_url "./"; page description and
+  home-screen meta tags in index.html.
+- Sign-in photo re-encoded: assets/login-bg.jpg 1.0 MB -> 206 KB (same size
+  and look; shown blurred).
+- Deployment: .nojekyll for GitHub Pages; README "Deploy (GitHub Pages)"
+  section with the pre-launch checklist.
+- Checks: 19 functional checks (incl. keyboard), page audit of 50 views (no
+  sideways overflow, no errors), production smoke test against the live
+  Supabase project over http (sign-in, wrong-password message, service worker,
+  offline reopen); live database still refuses anonymous access.
 ================================================================================

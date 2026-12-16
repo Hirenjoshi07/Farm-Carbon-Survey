@@ -232,7 +232,7 @@ declare
   v_now   timestamptz := now();
   v_prof  public.profiles%rowtype;
 begin
-  if (select auth.uid()) is null or private.my_role() <> 'admin' then
+  if (select auth.uid()) is null or coalesce(private.my_role(), '') <> 'admin' then
     raise exception 'Administrator access required';
   end if;
   if v_name = '' then
@@ -314,7 +314,7 @@ security definer
 set search_path = public, extensions
 as $$
 begin
-  if (select auth.uid()) is null or private.my_role() <> 'admin' then
+  if (select auth.uid()) is null or coalesce(private.my_role(), '') <> 'admin' then
     raise exception 'Administrator access required';
   end if;
   if p_user_id is null then
