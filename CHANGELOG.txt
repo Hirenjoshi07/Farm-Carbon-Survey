@@ -184,7 +184,7 @@ Supabase   : carboncredit (aogyizvpdsbysenhmneb)
   without vertical scrollbars on desktop and laptop screens.
 - Bumped sw.js VERSION to fcs-v15.
 
-[2026-12-16] Keyboard fix, bug sweep and deployment readiness
+[2026-12-16] Commit 89d025d - Keyboard fix, bug sweep and deployment readiness
 - Phones: the survey Next bar and the bottom tabs no longer ride up over the
   field being typed in when the keyboard opens; they hide while a text field
   is focused (or the screen shrinks for the keyboard) and return after
